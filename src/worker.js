@@ -1113,7 +1113,7 @@ function privateEventDetails(events, today) {
   });
 }
 
-function privateICS(events) {
+function privateICS(events, icons = false) {
   const escape = value => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Private Anniversary Calendar//ZH', 'CALSCALE:GREGORIAN',
     'X-WR-CALNAME:我的纪念日', 'X-WR-TIMEZONE:Asia/Shanghai', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H'];
@@ -1121,7 +1121,7 @@ function privateICS(events) {
     const end = new Date(Date.parse(event.date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
     lines.push('BEGIN:VEVENT', 'UID:' + event.id + '@private-anniversary', 'DTSTAMP:20260101T000000Z',
       'DTSTART;VALUE=DATE:' + event.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + end.replace(/-/g, ''),
-      'RRULE:FREQ=YEARLY', 'SUMMARY:' + escape(event.title),
+      'RRULE:FREQ=YEARLY', 'SUMMARY:' + escape((icons ? '❤️ ' : '') + event.title),
       'DESCRIPTION:' + escape('纪念起始日：' + event.date + '（公历），每年同日纪念。'),
       'CLASS:PRIVATE', 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
@@ -1141,13 +1141,24 @@ function privateICS(events) {
 
 function privateCalendarHTML() {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的私密纪念日</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f4f2f9;color:#29243a;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:48px auto;padding:28px}section,article{background:white;border:1px solid #e4dfee;border-radius:18px;padding:24px;margin:20px 0}h1{font-size:30px;margin:0}h2{font-size:21px;margin:0 0 12px}p{color:#655e73}input,textarea,button{font:inherit;border-radius:10px;padding:12px;width:100%}input,textarea{border:1px solid #bcb3cc}button{background:#6b54a1;color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}label{display:block;margin-bottom:8px}textarea{min-height:120px;word-break:break-all}#message{color:#735129}#today{font-size:14px}.secondary{background:#eee9f6;color:#47365f}.count{font-size:25px;font-weight:700;color:#6b54a1}[hidden]{display:none!important}</style></head>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f2f9;color:#29243a;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:48px auto;padding:28px}section,article{background:white;border:1px solid #e4dfee;border-radius:18px;padding:24px;margin:20px 0}h1{font-size:30px;margin:0}h2{font-size:21px;margin:0 0 12px}p{color:#655e73}input[type=checkbox],input[type=radio]{width:auto;margin-right:8px}.choices{display:flex;flex-wrap:wrap;gap:8px 20px}.choices label{font-size:15px}input,textarea,button{font:inherit;border-radius:10px;padding:12px;width:100%}input,textarea{border:1px solid #bcb3cc}button{background:#6b54a1;color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}label{display:block;margin-bottom:8px}textarea{min-height:120px;word-break:break-all}#message{color:#735129}#today{font-size:14px}.secondary{background:#eee9f6;color:#47365f}.count{font-size:25px;font-weight:700;color:#6b54a1}[hidden]{display:none!important}</style></head>
 <body><main><h1>我的私密纪念日</h1><p>输入访问密钥后，查看纪念日并生成专属订阅链接。</p>
 <section id="login"><label for="key">访问密钥</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="输入你的日历访问密钥"><button id="unlock">解锁纪念日</button></section>
-<p id="message" role="status"></p><div id="protected" hidden><p id="today"></p><div id="events"></div><section><h2>订阅到日历</h2><p>复制下方链接，在日历应用中选择“添加订阅日历”。纪念日按公历每年重复。</p><label for="subscription">专属订阅链接</label><textarea id="subscription" readonly></textarea><button id="copy">复制订阅链接</button><p>这条链接包含访问密钥，请只保存在你信任的日历应用中。更换密钥后旧链接会失效。</p><button id="lock" class="secondary">锁定并清除页面信息</button></section></div>
+<p id="message" role="status"></p><div id="protected" hidden><p id="today"></p><div id="events"></div><section><h2>定制订阅内容</h2><p>把纪念日与常用日历合并到同一条受保护的订阅链接。</p><div class="choices"><label><input id="anniversaries" type="checkbox" checked>我的纪念日</label><label><input class="source" type="checkbox" value="holidays" checked>中国节假日与调休</label><label><input class="source" type="checkbox" value="lunar" checked>农历日历</label><label><input class="source" type="checkbox" value="solar" checked>二十四节气</label><label><input class="source" type="checkbox" value="festivals" checked>普通节日</label><label><input class="source" type="checkbox" value="yiji">宜忌日历</label></div><label for="years">其他日历的年份范围（纪念日每年重复）</label><input id="years" placeholder="留空：自动覆盖当年及后两年"><p>图标样式</p><div class="choices"><label><input type="radio" name="icons" value="true">带图标</label><label><input type="radio" name="icons" value="false" checked>不带图标</label></div><button id="generate">生成我的订阅链接</button></section><section><h2>订阅到日历</h2><p>复制下方链接，在日历应用中选择“添加订阅日历”。纪念日按公历每年重复。</p><label for="subscription">专属订阅链接</label><textarea id="subscription" readonly></textarea><button id="copy">复制订阅链接</button><p>这条链接包含访问密钥，请只保存在你信任的日历应用中。更换密钥后旧链接会失效。</p><button id="lock" class="secondary">锁定并清除页面信息</button></section></div>
 <script>
 const byId = id => document.getElementById(id);
-function lock() { byId('events').replaceChildren(); byId('subscription').value=''; byId('key').value=''; byId('protected').hidden=true; byId('login').hidden=false; byId('today').textContent=''; byId('message').textContent=''; }
+let accessKey='';
+function updateSubscription() {
+ const sources=Array.from(document.querySelectorAll('.source:checked')).map(input=>input.value);
+ if(!sources.length&&!byId('anniversaries').checked){byId('message').textContent='请至少选择一种日历';byId('subscription').value='';return;}
+ const year=byId('years').value.trim();
+ if(year&&!/^([0-9]{4})(-[0-9]{4})?$/.test(year)){byId('message').textContent='年份格式示例：2026-2028';byId('subscription').value='';return;}
+ const link=new URL('/private/calendar.ics',location.origin);link.searchParams.set('token',accessKey);link.searchParams.set('sources',sources.join(','));link.searchParams.set('anniversaries',String(byId('anniversaries').checked));link.searchParams.set('icons',document.querySelector('input[name=icons]:checked').value);if(year)link.searchParams.set('year',year);
+ byId('subscription').value=link.href;byId('message').textContent='专属订阅链接已生成';
+}
+byId('generate').onclick=updateSubscription;
+for(const input of document.querySelectorAll('.source,#anniversaries,input[name=icons],#years'))input.addEventListener('change',()=>{if(accessKey)updateSubscription();});
+function lock() { accessKey=''; byId('events').replaceChildren(); byId('subscription').value=''; byId('key').value=''; byId('protected').hidden=true; byId('login').hidden=false; byId('today').textContent=''; byId('message').textContent=''; }
 byId('unlock').onclick = async () => {
   const key=byId('key').value; byId('unlock').disabled=true; byId('message').textContent='正在验证…';
   try {
@@ -1161,7 +1172,7 @@ byId('unlock').onclick = async () => {
       next.textContent='下次：'+event.nextDate+' · 第 '+event.nextAnniversary+' 周年 · '+(event.daysUntil===0?'就是今天':'还有 '+event.daysUntil+' 天');
       card.append(title,start,count,next); byId('events').append(card);
     }
-    const link=new URL('/private/calendar.ics',location.origin); link.searchParams.set('token',key); byId('subscription').value=link.href;
+    accessKey=key;updateSubscription();
     byId('today').textContent='今天：'+data.today+'（北京时间）'; byId('key').value=''; byId('login').hidden=true; byId('protected').hidden=false; byId('message').textContent='已解锁';
   } catch(error) { byId('message').textContent=error.message; } finally { byId('unlock').disabled=false; }
 };
@@ -1171,7 +1182,7 @@ byId('lock').onclick=lock; window.addEventListener('pagehide',lock);
 </script></main></body></html>`;
 }
 
-async function handlePrivateCalendar(request, env) {
+async function handlePrivateCalendar(request, env, generatePublic) {
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return privateResponse('Method not allowed', 405);
   const page = url.pathname === '/private' || url.pathname === '/private/';
@@ -1183,7 +1194,31 @@ async function handlePrivateCalendar(request, env) {
   if (!await privateTokenMatches(supplied, env.CALENDAR_TOKEN)) return privateResponse('Unauthorized', 401);
   try {
     const events = readPrivateEvents(env.ANNIVERSARIES_JSON);
-    if (url.pathname === '/private/calendar.ics') return privateResponse(request.method === 'HEAD' ? null : privateICS(events), 200, 'text/calendar; charset=utf-8');
+    if (url.pathname === '/private/calendar.ics') {
+      const allowed = ['holidays', 'lunar', 'solar', 'festivals', 'yiji'];
+      const requested = url.searchParams.get('sources') || '';
+      const sources = [...new Set(requested.split(',').filter(Boolean))];
+      if (sources.some(source => !allowed.includes(source))) return privateResponse('Invalid sources', 400);
+      const includeAnniversaries = url.searchParams.get('anniversaries') !== 'false';
+      if (!sources.length && !includeAnniversaries) return privateResponse('Select at least one calendar', 400);
+      const icons = url.searchParams.get('icons') === 'true';
+      const year = url.searchParams.get('year');
+      const currentYear = Number(privateToday().slice(0, 4));
+      const range = year || currentYear + '-' + (currentYear + 2);
+      const match = /^(\d{4})(?:-(\d{4}))?$/.exec(range);
+      const first = match && Number(match[1]), last = match && Number(match[2] || match[1]);
+      if (!match || first < 1900 || last > 2100 || last < first || last - first > 10) return privateResponse('Invalid year range (maximum 11 years)', 400);
+      let ics = privateICS(includeAnniversaries ? events : [], icons);
+      if (sources.length) {
+        if (typeof generatePublic !== 'function') return privateResponse('Calendar generator unavailable', 503);
+        const publicICS = await generatePublic({ sources, holidayApi: null, year: range, icons });
+        if (!publicICS.startsWith('BEGIN:VCALENDAR') || !publicICS.includes('END:VCALENDAR')) throw new Error('Invalid calendar');
+        const personalEvents = ics.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g) || [];
+        ics = publicICS.replace(/X-WR-CALNAME:[^\r\n]*/, 'X-WR-CALNAME:我的私密定制日历')
+          .replace(/END:VCALENDAR\s*$/, personalEvents.join('') + 'END:VCALENDAR\r\n');
+      }
+      return privateResponse(request.method === 'HEAD' ? null : ics, 200, 'text/calendar; charset=utf-8');
+    }
     const today = privateToday();
     return privateResponse(request.method === 'HEAD' ? null : JSON.stringify({today, events: privateEventDetails(events, today)}), 200, 'application/json; charset=utf-8');
   } catch {
@@ -1197,7 +1232,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/private" || path.startsWith("/private/")) {
-      return handlePrivateCalendar(request, env);
+      return handlePrivateCalendar(request, env, generateCalendar);
     }
 
     // 根路径返回网页界面
