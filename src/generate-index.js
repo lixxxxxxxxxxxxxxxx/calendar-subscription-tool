@@ -19,7 +19,7 @@ const timestamp = process.argv[5] || new Date().toISOString().replace('T', ' ').
 
 const repoFullName = `${repoOwner}/${repoName}`;
 const repoUrl = `https://${repoOwner}.github.io/${repoName}`;
-const workersUrl = 'https://calendar-subscription-tool.1669443179.workers.dev';
+const workersUrl = 'https://calendar-subscription-tool.2156391741.workers.dev';
 const currentYear = dayjs().year();
 const startYear = currentYear - 5;
 const endYear = currentYear + 2;
@@ -469,6 +469,7 @@ const html = `<!DOCTYPE html>
     <div class="copy-toast" id="copyToast">✅ 已复制到剪贴板！</div>
 
     <script>
+        const workersUrl = ${JSON.stringify(workersUrl)};
         // 图标模式切换（默认无图标）
         let iconMode = 'noicon';
         // 协议模式切换（默认 https）
@@ -607,6 +608,7 @@ const html = `<!DOCTYPE html>
                 return;
             }
 
+            document.getElementById('preview-result').classList.add('active');
             var limit = document.getElementById('preview-limit').value;
             var previewBtn = document.querySelector('.btn-preview');
             var listDiv = document.getElementById('preview-list');
