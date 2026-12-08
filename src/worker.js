@@ -744,7 +744,7 @@ function renderHTML(origin) {
                     </div>
                     <div style="margin-bottom:16px;">
                         <label style="display:block; color:#333; font-weight:600; margin-bottom:6px;">📅 年份范围</label>
-                        <input type="text" id="yearRange" value="2024-2027" placeholder="例如：2024-2027" style="width:200px; padding:10px; border:2px solid #e9ecef; border-radius:8px; font-size:14px;">
+                        <input type="text" id="yearRange" value="${dayjs().year()}-${dayjs().year() + 2}" placeholder="例如：${dayjs().year()}-${dayjs().year() + 2}" style="width:200px; padding:10px; border:2px solid #e9ecef; border-radius:8px; font-size:14px;">
                     </div>
                     <div style="margin-bottom:16px;">
                         <label style="display:block; color:#333; font-weight:600; margin-bottom:8px;">🎨 显示图标</label>
@@ -841,7 +841,7 @@ function renderHTML(origin) {
 
         <div class="footer">
             <p>⚡ 由 Cloudflare Workers 动态生成 | 支持自定义参数</p>
-            <p style="margin-top:8px;">💡 点击订阅链接可复制 | <a href="https://github.com/JwOKR/calendar-subscription-tool" target="_blank">GitHub 仓库</a></p>
+            <p style="margin-top:8px;">💡 点击订阅链接可复制 | <a href="https://github.com/lixxxxxxxxxxxxxxxx/calendar-subscription-tool" target="_blank">GitHub 仓库</a></p>
         </div>
     </div>
 
@@ -906,18 +906,14 @@ function renderHTML(origin) {
         }
 
         function switchTab(tabName) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            if (tabName === 'subscribe') {
-                document.querySelectorAll('.tab')[0].classList.add('active');
-                document.getElementById('tab-subscribe').classList.add('active');
-            } else if (tabName === 'customize') {
-                document.querySelectorAll('.tab')[1].classList.add('active');
-                document.getElementById('tab-customize').classList.add('active');
-            } else {
-                document.querySelectorAll('.tab')[2].classList.add('active');
-                document.getElementById('tab-guide').classList.add('active');
-            }
+            const tabs = ['subscribe', 'preview', 'customize', 'guide'];
+            if (!tabs.includes(tabName)) return;
+            document.querySelectorAll('.tab').forEach((tab, index) => {
+                tab.classList.toggle('active', tabs[index] === tabName);
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === 'tab-' + tabName);
+            });
         }
 
         function copyUrl(element) {
@@ -974,6 +970,7 @@ function renderHTML(origin) {
                 return;
             }
 
+            document.getElementById('preview-result').classList.add('active');
             var limit = document.getElementById('preview-limit').value;
             var previewBtn = document.querySelector('.btn-preview');
             var listDiv = document.getElementById('preview-list');
