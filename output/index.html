@@ -117,7 +117,7 @@
         <!-- 头部 -->
         <div class="header-card">
             <h1>📅 日历订阅源</h1>
-            <div class="update-time"><span class="pulse-dot"></span>🤖 自动更新 · 每天北京时间凌晨 2 点 · 最后生成: 2026-12-08 10:34:42 UTC</div>
+            <div class="update-time"><span class="pulse-dot"></span>🤖 自动更新 · 每天北京时间凌晨 2 点 · 最后生成: 2026-12-08 10:58:20 UTC</div>
             <div style="margin-top:12px;">
                 <span class="year-range-badge">📅 覆盖年份：2021 - 2028</span>
             </div>
@@ -148,7 +148,7 @@
         <!-- CF Workers 横幅 -->
         <div class="workers-banner">
             <span>⚡ 想要实时定制？试试 Cloudflare Workers 版本，支持动态参数！</span>
-            <a href="https://calendar-subscription-tool.1669443179.workers.dev" target="_blank">前往 Workers 版 →</a>
+            <a href="https://calendar-subscription-tool.2156391741.workers.dev" target="_blank">前往 Workers 版 →</a>
         </div>
 
         <!-- 标签栏 -->
@@ -314,7 +314,7 @@
         <div id="tab-2" class="tab-content">
             <div class="guide-card">
                 <h2>⚙️ 定制我的日历</h2>
-                <p style="color:#666; margin-bottom:24px; line-height:1.6;">以下配置通过 <a href="https://calendar-subscription-tool.1669443179.workers.dev" target="_blank" style="color:#667eea;">Cloudflare Workers</a> 实时生成日历，支持灵活定制：</p>
+                <p style="color:#666; margin-bottom:24px; line-height:1.6;">以下配置通过 <a href="https://calendar-subscription-tool.2156391741.workers.dev" target="_blank" style="color:#667eea;">Cloudflare Workers</a> 实时生成日历，支持灵活定制：</p>
                 <!-- 配置表单 -->
                 <div style="background:#f8f9fa; padding:20px; border-radius:12px; margin-bottom:20px;">
                     <div style="margin-bottom:16px;">
@@ -427,7 +427,7 @@
                 <h2>❓ 常见问题</h2>
                 <div style="margin-bottom:16px;">
                     <h4 style="color:#333; margin-bottom:6px;">订阅后多久更新？</h4>
-                    <p style="color:#666; font-size:14px; line-height:1.6;">本站静态文件每天北京时间凌晨 2 点自动更新。如需实时生成，请使用 <a href="https://calendar-subscription-tool.1669443179.workers.dev" target="_blank" style="color:#667eea;">Cloudflare Workers 版本</a>。</p>
+                    <p style="color:#666; font-size:14px; line-height:1.6;">本站静态文件每天北京时间凌晨 2 点自动更新。如需实时生成，请使用 <a href="https://calendar-subscription-tool.2156391741.workers.dev" target="_blank" style="color:#667eea;">Cloudflare Workers 版本</a>。</p>
                 </div>
                 <div style="margin-bottom:16px;">
                     <h4 style="color:#333; margin-bottom:6px;">订阅后看不到日历事件？</h4>
@@ -445,7 +445,7 @@
         </div>
 
         <div class="footer">
-            <p>🤖 由 GitHub Actions 自动生成 | <a href="https://github.com/lixxxxxxxxxxxxxxxx/calendar-subscription-tool" target="_blank">GitHub 仓库</a> | <a href="https://calendar-subscription-tool.1669443179.workers.dev" target="_blank">Workers 版本</a></p>
+            <p>🤖 由 GitHub Actions 自动生成 | <a href="https://github.com/lixxxxxxxxxxxxxxxx/calendar-subscription-tool" target="_blank">GitHub 仓库</a> | <a href="https://calendar-subscription-tool.2156391741.workers.dev" target="_blank">Workers 版本</a></p>
             <p style="margin-top:8px;">💡 点击订阅链接可复制 · <a href="#" onclick="switchTab(2);return false;">定制我的日历</a> · <a href="#" onclick="switchTab(3);return false;">使用教程</a></p>
         </div>
     </div>
@@ -453,6 +453,7 @@
     <div class="copy-toast" id="copyToast">✅ 已复制到剪贴板！</div>
 
     <script>
+        const workersUrl = "https://calendar-subscription-tool.2156391741.workers.dev";
         // 图标模式切换（默认无图标）
         let iconMode = 'noicon';
         // 协议模式切换（默认 https）
@@ -591,6 +592,7 @@
                 return;
             }
 
+            document.getElementById('preview-result').classList.add('active');
             var limit = document.getElementById('preview-limit').value;
             var previewBtn = document.querySelector('.btn-preview');
             var listDiv = document.getElementById('preview-list');
