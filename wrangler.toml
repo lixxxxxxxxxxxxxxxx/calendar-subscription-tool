@@ -24,3 +24,7 @@ command = "npm install"
 # 上传配置
 # [limits] 仅付费计划支持，免费计划请注释掉
 # cpu_ms = 5000
+[[d1_databases]]
+binding = "CALENDAR_DB"
+database_name = "calendar-private-events"
+database_id = "14029e93-6b3f-477f-bc63-ed8a5841f573"
