@@ -1080,7 +1080,7 @@ async function privateTokenMatches(supplied, expected) {
 
 function readPrivateEvents(raw) {
   const events = JSON.parse(raw);
-  if (!Array.isArray(events) || !events.length || events.length > 100) throw new Error('Invalid config');
+  if (!Array.isArray(events) || events.length > 200) throw new Error('Invalid config');
   const ids = new Set();
   for (const event of events) {
     if (!event || !/^[a-z0-9-]{1,64}$/.test(event.id) || ids.has(event.id) ||
@@ -1088,9 +1088,63 @@ function readPrivateEvents(raw) {
         /[\u0000-\u001f\u007f]/.test(event.title) || !/^\d{4}-\d{2}-\d{2}$/.test(event.date)) throw new Error('Invalid config');
     const parsed = new Date(event.date + 'T00:00:00Z');
     if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== event.date) throw new Error('Invalid date');
+    if (event.date < '1900-01-01' || event.date > '2100-12-31' ||
+        !['yearly', 'none'].includes(event.repeat ?? 'yearly') ||
+        (event.deleted !== undefined && typeof event.deleted !== 'boolean') ||
+        (event.sequence !== undefined && (!Number.isInteger(event.sequence) || event.sequence < 0))) throw new Error('Invalid event');
     ids.add(event.id);
   }
-  return events.map(({ id, title, date }) => ({ id, title, date }));
+  return events.map(({ id, title, date, repeat = 'yearly', deleted = false, sequence = 0, updated }) =>
+    ({ id, title: title.trim(), date, repeat, deleted, sequence, updated: /^\d{8}T\d{6}Z$/.test(updated || '') ? updated : '20260101T000000Z' }));
+}
+
+async function loadPrivateState(env) {
+  if (!env.CALENDAR_DB) return { events: readPrivateEvents(env.ANNIVERSARIES_JSON || '[]'), revision: 0, editable: false };
+  const db = env.CALENDAR_DB;
+  await db.prepare('CREATE TABLE IF NOT EXISTS private_calendar (id INTEGER PRIMARY KEY CHECK (id = 1), events TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0)').run();
+  // One-time seed; INSERT OR IGNORE never overwrites edits or resurrects removed events.
+  await db.prepare('INSERT OR IGNORE INTO private_calendar (id, events, revision) VALUES (1, ?, 0)')
+    .bind(JSON.stringify(readPrivateEvents(env.ANNIVERSARIES_JSON || '[]'))).run();
+  const row = await db.prepare('SELECT events, revision FROM private_calendar WHERE id = 1').first();
+  return { events: readPrivateEvents(row.events), revision: row.revision, editable: true };
+}
+
+async function updatePrivateState(request, env, state) {
+  if (!state.editable) return privateResponse('Editing unavailable', 503);
+  if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return privateResponse('JSON required', 415);
+  if (Number(request.headers.get('Content-Length')) > 8192) return privateResponse('Request too large', 413);
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > 8192) return privateResponse('Request too large', 413);
+  let change, events = state.events.map(event => ({ ...event }));
+  try {
+    change = JSON.parse(raw);
+    if (!Number.isInteger(change.revision)) throw new Error('Missing revision');
+    const index = events.findIndex(event => event.id === change.id);
+    const updated = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    if (change.action === 'save') {
+      if (change.id && index < 0) throw new Error('Unknown event');
+      const old = index >= 0 ? events[index] : null;
+      const event = readPrivateEvents(JSON.stringify([{ id: old?.id || crypto.randomUUID(), title: change.title, date: change.date,
+        repeat: change.repeat, sequence: (old?.sequence || 0) + 1, updated, deleted: false }]))[0];
+      if (old) events[index] = event; else events.push(event);
+    } else if (change.action === 'remove' || change.action === 'restore') {
+      if (index < 0) throw new Error('Unknown event');
+      events[index] = { ...events[index], deleted: change.action === 'remove', sequence: events[index].sequence + 1, updated };
+    } else throw new Error('Unknown action');
+    events = readPrivateEvents(JSON.stringify(events));
+  } catch { return privateResponse('Invalid event data', 400); }
+  if (change.revision !== state.revision) return privateResponse('Calendar changed; reload before saving', 409);
+  const result = await env.CALENDAR_DB.prepare('UPDATE private_calendar SET events = ?, revision = revision + 1 WHERE id = 1 AND revision = ?')
+    .bind(JSON.stringify(events), state.revision).run();
+  if (result.meta.changes !== 1) return privateResponse('Calendar changed; reload before saving', 409);
+  return privateStateResponse({ events, revision: state.revision + 1, editable: true });
+}
+
+function privateStateResponse(state, head = false) {
+  const today = privateToday();
+  return privateResponse(head ? null : JSON.stringify({ today, revision: state.revision, editable: state.editable,
+    events: privateEventDetails(state.events.filter(event => !event.deleted), today),
+    trash: state.events.filter(event => event.deleted) }), 200, 'application/json; charset=utf-8');
 }
 
 function privateToday(now = new Date()) {
@@ -1100,6 +1154,9 @@ function privateToday(now = new Date()) {
 function privateEventDetails(events, today) {
   const day = value => Date.parse(value + 'T00:00:00Z');
   return events.map(event => {
+    if (event.repeat === 'none') return { ...event, elapsedDays: Math.floor((day(today) - day(event.date)) / 86400000),
+      nextDate: event.date >= today ? event.date : null, nextAnniversary: null,
+      daysUntil: Math.floor((day(event.date) - day(today)) / 86400000) };
     let year = Math.max(Number(today.slice(0, 4)), Number(event.date.slice(0, 4)) + 1);
     let next;
     do {
@@ -1119,10 +1176,13 @@ function privateICS(events, icons = false) {
     'X-WR-CALNAME:我的纪念日', 'X-WR-TIMEZONE:Asia/Shanghai', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H'];
   for (const event of events) {
     const end = new Date(Date.parse(event.date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
-    lines.push('BEGIN:VEVENT', 'UID:' + event.id + '@private-anniversary', 'DTSTAMP:20260101T000000Z',
+    const title = icons ? '❤️ ' + event.title : event.title.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3]/gu, '').trim();
+    lines.push('BEGIN:VEVENT', 'UID:' + event.id + '@private-anniversary', 'DTSTAMP:' + (event.updated || '20260101T000000Z'),
+      'LAST-MODIFIED:' + (event.updated || '20260101T000000Z'), 'SEQUENCE:' + (event.sequence || 0),
       'DTSTART;VALUE=DATE:' + event.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + end.replace(/-/g, ''),
-      'RRULE:FREQ=YEARLY', 'SUMMARY:' + escape((icons ? '❤️ ' : '') + event.title),
-      'DESCRIPTION:' + escape('纪念起始日：' + event.date + '（公历），每年同日纪念。'),
+      ...(event.repeat === 'none' ? [] : ['RRULE:FREQ=YEARLY']), ...(event.deleted ? ['STATUS:CANCELLED'] : []),
+      'SUMMARY:' + escape(title || '纪念日'),
+      'DESCRIPTION:' + escape('纪念起始日：' + event.date + (event.repeat === 'none' ? '（公历），不重复。' : '（公历），每年同日纪念。')),
       'CLASS:PRIVATE', 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
@@ -1141,13 +1201,42 @@ function privateICS(events, icons = false) {
 
 function privateCalendarHTML() {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的私密纪念日</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f4f2f9;color:#29243a;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:48px auto;padding:28px}section,article{background:white;border:1px solid #e4dfee;border-radius:18px;padding:24px;margin:20px 0}h1{font-size:30px;margin:0}h2{font-size:21px;margin:0 0 12px}p{color:#655e73}input[type=checkbox],input[type=radio]{width:auto;margin-right:8px}.choices{display:flex;flex-wrap:wrap;gap:8px 20px}.choices label{font-size:15px}input,textarea,button{font:inherit;border-radius:10px;padding:12px;width:100%}input,textarea{border:1px solid #bcb3cc}button{background:#6b54a1;color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}label{display:block;margin-bottom:8px}textarea{min-height:120px;word-break:break-all}#message{color:#735129}#today{font-size:14px}.secondary{background:#eee9f6;color:#47365f}.count{font-size:25px;font-weight:700;color:#6b54a1}[hidden]{display:none!important}</style></head>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f2f9;color:#29243a;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:48px auto;padding:28px}section,article{background:white;border:1px solid #e4dfee;border-radius:18px;padding:24px;margin:20px 0}h1{font-size:30px;margin:0}h2{font-size:21px;margin:0 0 12px}p{color:#655e73}input[type=checkbox],input[type=radio]{width:auto;margin-right:8px}.choices{display:flex;flex-wrap:wrap;gap:8px 20px}.choices label{font-size:15px}input,textarea,select,button{font:inherit;border-radius:10px;padding:12px;width:100%}input,textarea,select{border:1px solid #bcb3cc}button{background:#6b54a1;color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}label{display:block;margin-bottom:8px}textarea{min-height:120px;word-break:break-all}#message{color:#735129}#today{font-size:14px}.secondary{background:#eee9f6;color:#47365f}.count{font-size:25px;font-weight:700;color:#6b54a1}[hidden]{display:none!important}</style></head>
 <body><main><h1>我的私密纪念日</h1><p>输入访问密钥后，查看纪念日并生成专属订阅链接。</p>
 <section id="login"><label for="key">访问密钥</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="输入你的日历访问密钥"><button id="unlock">解锁纪念日</button></section>
-<p id="message" role="status"></p><div id="protected" hidden><p id="today"></p><div id="events"></div><section><h2>定制订阅内容</h2><p>把纪念日与常用日历合并到同一条受保护的订阅链接。</p><div class="choices"><label><input id="anniversaries" type="checkbox" checked>我的纪念日</label><label><input class="source" type="checkbox" value="holidays" checked>中国节假日与调休</label><label><input class="source" type="checkbox" value="lunar" checked>农历日历</label><label><input class="source" type="checkbox" value="solar" checked>二十四节气</label><label><input class="source" type="checkbox" value="festivals" checked>普通节日</label><label><input class="source" type="checkbox" value="yiji">宜忌日历</label></div><label for="years">其他日历的年份范围（纪念日每年重复）</label><input id="years" placeholder="留空：自动覆盖当年及后两年"><p>图标样式</p><div class="choices"><label><input type="radio" name="icons" value="true">带图标</label><label><input type="radio" name="icons" value="false" checked>不带图标</label></div><button id="generate">生成我的订阅链接</button></section><section><h2>订阅到日历</h2><p>复制下方链接，在日历应用中选择“添加订阅日历”。纪念日按公历每年重复。</p><label for="subscription">专属订阅链接</label><textarea id="subscription" readonly></textarea><button id="copy">复制订阅链接</button><p>这条链接包含访问密钥，请只保存在你信任的日历应用中。更换密钥后旧链接会失效。</p><button id="lock" class="secondary">锁定并清除页面信息</button></section></div>
+<p id="message" role="status"></p><div id="protected" hidden><p id="today"></p><section id="editor"><h2 id="editor-title">添加纪念日</h2><label for="event-title">名称（可带 emoji）</label><input id="event-title" maxlength="120" placeholder="例如：生日、旅行、第一次见面"><label for="event-date">日期（公历）</label><input id="event-date" type="date" min="1900-01-01" max="2100-12-31"><label for="event-repeat">重复方式</label><select id="event-repeat"><option value="yearly">每年重复</option><option value="none">不重复（仅当天）</option></select><button id="save-event">保存纪念日</button><button id="cancel-edit" class="secondary" hidden>取消编辑</button><p id="editor-status" role="status"></p><p>保存后会更新现有订阅；日历应用按自己的同步周期刷新。</p></section><div id="events"></div><section><h2>回收站</h2><div id="trash"></div></section><section><h2>定制订阅内容</h2><p>把纪念日与常用日历合并到同一条受保护的订阅链接。</p><div class="choices"><label><input id="anniversaries" type="checkbox" checked>我的纪念日</label><label><input class="source" type="checkbox" value="holidays" checked>中国节假日与调休</label><label><input class="source" type="checkbox" value="lunar" checked>农历日历</label><label><input class="source" type="checkbox" value="solar" checked>二十四节气</label><label><input class="source" type="checkbox" value="festivals" checked>普通节日</label><label><input class="source" type="checkbox" value="yiji">宜忌日历</label></div><label for="years">其他日历的年份范围</label><input id="years" placeholder="留空：自动覆盖当年及后两年"><p>图标样式</p><div class="choices"><label><input type="radio" name="icons" value="true">带图标</label><label><input type="radio" name="icons" value="false" checked>不带图标</label></div><button id="generate">生成我的订阅链接</button></section><section><h2>订阅到日历</h2><p>复制下方链接，在日历应用中选择“添加订阅日历”。每条纪念日按你选择的重复方式显示。</p><label for="subscription">专属订阅链接</label><textarea id="subscription" readonly></textarea><button id="copy">复制订阅链接</button><p>这条链接包含访问密钥，请只保存在你信任的日历应用中。更换密钥后旧链接会失效。</p><button id="lock" class="secondary">锁定并清除页面信息</button></section></div>
 <script>
 const byId = id => document.getElementById(id);
-let accessKey='';
+let accessKey='', revision=0, editingId=null, saving=false, canEdit=false;
+function resetEditor() { editingId=null;byId('event-title').value='';byId('event-date').value='';byId('event-repeat').value='yearly';byId('editor-title').textContent='添加纪念日';byId('cancel-edit').hidden=true; }
+function renderState(data) {
+ revision=data.revision;canEdit=data.editable;byId('save-event').disabled=!canEdit;byId('editor-status').textContent=canEdit?'':'暂时无法保存，请稍后重试。';
+ byId('events').replaceChildren();byId('trash').replaceChildren();byId('today').textContent='今天：'+data.today+'（北京时间）';
+ for(const event of data.events) {
+  const card=document.createElement('article'),title=document.createElement('h2'),start=document.createElement('p'),count=document.createElement('p'),next=document.createElement('p'),edit=document.createElement('button'),remove=document.createElement('button');
+  title.textContent=event.title;start.textContent='日期：'+event.date+' · 公历 · '+(event.repeat==='none'?'不重复':'每年重复');count.className='count';
+  count.textContent=event.elapsedDays>=0?'已过去 '+event.elapsedDays+' 天':'还有 '+(-event.elapsedDays)+' 天';
+  next.textContent=event.repeat==='none'?(event.nextDate?'仅在 '+event.date+' 当天显示':'此日期已过去，不再重复'):'下次：'+event.nextDate+' · 第 '+event.nextAnniversary+' 周年 · '+(event.daysUntil===0?'就是今天':'还有 '+event.daysUntil+' 天');
+  edit.textContent='编辑';edit.className='secondary';edit.disabled=!canEdit;edit.onclick=()=>{if(saving)return;editingId=event.id;byId('event-title').value=event.title;byId('event-date').value=event.date;byId('event-repeat').value=event.repeat;byId('editor-title').textContent='编辑纪念日';byId('cancel-edit').hidden=false;byId('editor').scrollIntoView({behavior:'smooth'});};
+  remove.textContent='移入回收站';remove.className='secondary';remove.disabled=!canEdit;remove.onclick=()=>mutate({action:'remove',id:event.id});
+  card.append(title,start,count,next,edit,remove);byId('events').append(card);
+ }
+ if(!data.events.length)byId('events').textContent='还没有纪念日，在上方添加第一条吧。';
+ for(const event of data.trash||[]) {const row=document.createElement('div'),label=document.createElement('p'),restore=document.createElement('button');label.textContent=event.title+' · '+event.date;restore.textContent='恢复';restore.className='secondary';restore.disabled=!canEdit;restore.onclick=()=>mutate({action:'restore',id:event.id});row.append(label,restore);byId('trash').append(row);}
+ if(!data.trash?.length)byId('trash').textContent='回收站为空';
+}
+async function mutate(change) {
+ if(saving||!canEdit)return;saving=true;byId('save-event').disabled=true;byId('editor-status').textContent='正在保存…';
+ try {
+  const response=await fetch('/private/events',{method:'POST',headers:{Authorization:'Bearer '+accessKey,'Content-Type':'application/json'},body:JSON.stringify({...change,revision}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(response.status===409){const latest=await fetch('/private/events',{headers:{Authorization:'Bearer '+accessKey},cache:'no-store',credentials:'omit'});if(latest.ok)renderState(await latest.json());throw new Error('其他页面已修改数据，请核对最新列表后再次保存。');}
+  if(!response.ok)throw new Error(response.status===400?'请检查名称、日期和重复方式（最多保存 200 条，含回收站）。':response.status===401?'密钥已失效，请重新解锁。':'保存失败，请稍后重试。');
+  renderState(await response.json());resetEditor();byId('editor-status').textContent='已保存，订阅会在日历应用下次刷新时更新。';
+ }catch(error){byId('editor-status').textContent=error.message;}finally{saving=false;byId('save-event').disabled=!canEdit;}
+}
+byId('save-event').onclick=()=>{const title=byId('event-title').value.trim(),date=byId('event-date').value;if(!title||!date){byId('editor-status').textContent='请填写名称和日期。';return;}mutate({action:'save',id:editingId,title,date,repeat:byId('event-repeat').value});};
+byId('cancel-edit').onclick=()=>{if(!saving)resetEditor();};
+
 function updateSubscription() {
  const sources=Array.from(document.querySelectorAll('.source:checked')).map(input=>input.value);
  if(!sources.length&&!byId('anniversaries').checked){byId('message').textContent='请至少选择一种日历';byId('subscription').value='';return;}
@@ -1158,20 +1247,13 @@ function updateSubscription() {
 }
 byId('generate').onclick=updateSubscription;
 for(const input of document.querySelectorAll('.source,#anniversaries,input[name=icons],#years'))input.addEventListener('change',()=>{if(accessKey)updateSubscription();});
-function lock() { accessKey=''; byId('events').replaceChildren(); byId('subscription').value=''; byId('key').value=''; byId('protected').hidden=true; byId('login').hidden=false; byId('today').textContent=''; byId('message').textContent=''; }
+function lock() { accessKey='';revision=0;canEdit=false;resetEditor();byId('trash').replaceChildren();byId('editor-status').textContent=''; byId('events').replaceChildren(); byId('subscription').value=''; byId('key').value=''; byId('protected').hidden=true; byId('login').hidden=false; byId('today').textContent=''; byId('message').textContent=''; }
 byId('unlock').onclick = async () => {
   const key=byId('key').value; byId('unlock').disabled=true; byId('message').textContent='正在验证…';
   try {
     const response=await fetch('/private/events', {headers:{Authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!response.ok) throw new Error(response.status===401?'访问密钥不正确。':response.status===503?'私密日历尚未配置完成。':'暂时无法读取，请稍后再试。');
-    const data=await response.json(); byId('events').replaceChildren();
-    for(const event of data.events) {
-      const card=document.createElement('article'), title=document.createElement('h2'), start=document.createElement('p'), count=document.createElement('p'), next=document.createElement('p');
-      title.textContent=event.title; start.textContent='起始日期：'+event.date+' · 公历'; count.className='count';
-      count.textContent=event.elapsedDays>=0?'已过去 '+event.elapsedDays+' 天':'距离起始日还有 '+(-event.elapsedDays)+' 天';
-      next.textContent='下次：'+event.nextDate+' · 第 '+event.nextAnniversary+' 周年 · '+(event.daysUntil===0?'就是今天':'还有 '+event.daysUntil+' 天');
-      card.append(title,start,count,next); byId('events').append(card);
-    }
+    const data=await response.json();renderState(data);
     accessKey=key;updateSubscription();
     byId('today').textContent='今天：'+data.today+'（北京时间）'; byId('key').value=''; byId('login').hidden=true; byId('protected').hidden=false; byId('message').textContent='已解锁';
   } catch(error) { byId('message').textContent=error.message; } finally { byId('unlock').disabled=false; }
@@ -1184,16 +1266,20 @@ byId('lock').onclick=lock; window.addEventListener('pagehide',lock);
 
 async function handlePrivateCalendar(request, env, generatePublic) {
   const url = new URL(request.url);
-  if (request.method !== 'GET' && request.method !== 'HEAD') return privateResponse('Method not allowed', 405);
+  const write = request.method === 'POST' && url.pathname === '/private/events';
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !write) return privateResponse('Method not allowed', 405);
   const page = url.pathname === '/private' || url.pathname === '/private/';
   if (page) return privateResponse(request.method === 'HEAD' ? null : privateCalendarHTML(), 200, 'text/html; charset=utf-8');
   if (url.pathname !== '/private/events' && url.pathname !== '/private/calendar.ics') return privateResponse('Not found', 404);
-  if (!env.CALENDAR_TOKEN || env.CALENDAR_TOKEN.length < 32 || !env.ANNIVERSARIES_JSON) return privateResponse('Private calendar not configured', 503);
+  if (!env.CALENDAR_TOKEN || env.CALENDAR_TOKEN.length < 32 || (!env.ANNIVERSARIES_JSON && !env.CALENDAR_DB)) return privateResponse('Private calendar not configured', 503);
   const bearer = request.headers.get('Authorization');
   const supplied = bearer?.startsWith('Bearer ') ? bearer.slice(7) : url.searchParams.get('token');
   if (!await privateTokenMatches(supplied, env.CALENDAR_TOKEN)) return privateResponse('Unauthorized', 401);
+  if (write && (!bearer?.startsWith('Bearer ') || request.headers.get('Origin') !== url.origin)) return privateResponse('Forbidden', 403);
   try {
-    const events = readPrivateEvents(env.ANNIVERSARIES_JSON);
+    const state = await loadPrivateState(env);
+    if (write) return updatePrivateState(request, env, state);
+    const events = state.events;
     if (url.pathname === '/private/calendar.ics') {
       const allowed = ['holidays', 'lunar', 'solar', 'festivals', 'yiji'];
       const requested = url.searchParams.get('sources') || '';
@@ -1219,8 +1305,7 @@ async function handlePrivateCalendar(request, env, generatePublic) {
       }
       return privateResponse(request.method === 'HEAD' ? null : ics, 200, 'text/calendar; charset=utf-8');
     }
-    const today = privateToday();
-    return privateResponse(request.method === 'HEAD' ? null : JSON.stringify({today, events: privateEventDetails(events, today)}), 200, 'application/json; charset=utf-8');
+    return privateStateResponse(state, request.method === 'HEAD');
   } catch {
     return privateResponse('Private calendar configuration error', 503);
   }
