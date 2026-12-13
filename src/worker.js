@@ -1207,7 +1207,7 @@ function privateCalendarHTML() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fcf9f7">
-  <title>日子 · 私密日历</title>
+  <title>日子 · 日历</title>
   <style>
 :root {
   color-scheme: light;
@@ -1418,6 +1418,88 @@ dialog .note,#range-hint { margin-top:9px }
   .event-card,.subscription-grid .panel { padding:17px 14px }
 }
 @media(prefers-reduced-motion:reduce) { button { transition:none } }
+/* Calendar: the weekend and repeat markers never depend on the device time zone. */
+#calendar { --gold:#99601d; --jade:#27735c; padding-top:8px }
+.month-layout { display:grid; grid-template-columns:minmax(0,2.16fr) minmax(290px,1fr); gap:22px; align-items:start }
+.month-panel { min-width:0; padding:20px 22px 16px }
+.month-bar,.month-nav,.period,.day-heading,.month-key,.month-key span,.event-link { display:flex; align-items:center }
+.month-bar,.day-heading { justify-content:space-between }
+.period select { appearance:none; background:transparent; font-size:21px; font-weight:650; width:auto; padding:0 4px; border-color:transparent; text-align:center }
+.period select:focus { border-color:var(--line) }
+.month-nav .btn { height:36px; padding:0 14px; color:var(--rose) }
+.weekdays,#month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center }
+.weekdays { margin:16px 0 10px; font-size:13px; color:var(--muted) }
+.weekdays span:nth-last-child(-n+2),.day-cell.weekend { color:var(--rose) }
+.day-cell { height:82px; position:relative; flex-direction:column; gap:1px; border:1px solid transparent; border-radius:13px; font-size:17px; font-weight:550; padding:3px 2px; line-height:1.35 }
+.day-cell b { font:inherit; min-width:29px; height:29px; line-height:29px; border-radius:50% }
+.day-cell[aria-current=date] b { background:var(--rose); color:#fff }
+.day-cell[aria-pressed=true] { background:#fff2f3; border-color:#d896a7 }
+.day-cell small,.day-cell em { font-size:12px; font-weight:400; height:17px; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted) }
+.day-cell small.festival,.month-key span:nth-child(2),.day-tag.festival { color:var(--gold) }
+.day-cell small.term,.month-key span:nth-child(3),.day-tag.term,.schedule { color:var(--jade) }
+.day-cell em { color:var(--rose); font-style:normal; font-weight:550; padding:0 2px }
+.day-cell.has-events:not([aria-pressed=true]) { background:#fdf6f6 }
+.schedule { position:absolute; right:6%; top:7px; font:500 11px/1.3 -apple-system,BlinkMacSystemFont,sans-serif }
+.schedule.work { color:#775a97 }
+.month-key { gap:20px; padding:15px 5px 1px; border-top:1px solid var(--line); margin-top:12px; color:var(--rose); font-size:12px }
+.month-key span { gap:6px }
+.month-key span::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor }
+#month-retry { margin-left:auto; text-decoration:underline }
+.agenda { display:grid; gap:18px; min-width:0 }
+.agenda .panel { padding:22px; min-width:0 }
+.day-info { background:linear-gradient(145deg,#fff1ee,white 64%) }
+.day-heading h2 { font-size:21px; color:#69374a }
+#date-add { border-radius:50%; background:var(--rose); color:white; width:36px; height:36px }
+#day-lunar,.agenda p { font-size:13px }
+#day-items,#month-events { margin-top:16px }
+.month-list h3 { font-size:16px }
+.month-list .badge { margin-left:5px; vertical-align:1px }
+.event-link,.day-entry { display:flex; align-items:center; gap:10px; width:100%; font-size:14px; text-align:left; padding:10px 0; min-height:44px; line-height:1.55; white-space:normal; font-weight:500; overflow-wrap:anywhere }
+.event-link,button.day-entry { justify-content:flex-start }
+.event-link+.event-link,.day-entry+.day-entry { border-top:1px solid #f2e9e9 }
+.event-link time,.day-tag { color:var(--rose); background:var(--blush); padding:4px 8px; border-radius:8px; font-size:12px; font-weight:550; flex:none; font-variant-numeric:tabular-nums }
+.day-tag.festival { background:#fcf0dc }
+.day-tag.term { background:#e4f4ed }
+.day-entry .icon,.event-link .icon { margin-left:auto; color:var(--muted); width:16px }
+.event-link[aria-current] { color:var(--rose) }
+@media(hover:hover) { .day-cell:not([aria-pressed=true]):hover,.period select:hover { background:var(--blush) } .event-link:hover,button.day-entry:hover { color:var(--rose) } }
+@media(max-width:960px) {
+  .month-layout { grid-template-columns:minmax(0,1fr) 245px; gap:14px }
+  .agenda .panel,.month-panel { padding:15px }
+  .day-cell { height:72px }
+  .day-heading h2 { font-size:18px }
+  .schedule { font-size:10px; top:4px; right:4px }
+  .period select { font-size:18px }
+  .bar nav button { padding-inline:16px }
+}
+@media(max-width:740px) {
+  #calendar { padding-top:0 }
+  .month-layout { grid-template-columns:100%; gap:14px }
+  .month-panel { padding:10px 9px 13px; border-radius:18px }
+  .agenda { gap:14px }
+  .agenda .panel { padding:18px }
+  .month-bar { padding-left:4px }
+  .weekdays { margin:9px 0 6px }
+  .month-key { padding:12px 6px 0; margin-top:9px; gap:13px }
+  .month-nav .btn { padding:0 10px }
+  .period select { font-size:17px; padding-inline:2px }
+  .weekdays,#month-grid { gap:2px }
+  .day-cell { height:60px; border-radius:10px; font-size:15px; padding:1px 0; gap:1px }
+  .day-cell b { min-width:23px; height:23px; line-height:23px }
+  .day-cell small { font-size:11px; height:15px; text-overflow:clip }
+  .day-cell em { width:5px; height:5px; color:transparent; padding:0; font-size:0; margin-top:2px }
+  .has-events em { background:var(--rose); border-radius:50% }
+  .schedule { right:1px; top:1px; font-size:9px }
+  #day-items,#month-events { margin-top:10px }
+  .bar nav button { padding-inline:6px }
+}
+@media(max-width:380px) {
+  .month-panel { padding-inline:5px }
+  .month-nav .icon-btn { width:36px }
+  .day-cell small { font-size:10px }
+  .period select { font-size:16px }
+  .month-key { gap:9px; font-size:11px }
+}
   </style>
 </head>
 <body>
@@ -1479,13 +1561,14 @@ dialog .note,#range-hint { margin-top:9px }
   </defs>
 </svg>
 <header class="bar wrap">
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="5" width="36" height="33" rx="10" fill="currentColor"/><path stroke="#fff1ec" d="M3 15h34M12 2v8m16-8v8" stroke-width="3.5" stroke-linecap="round"/><path fill="#fff6f1" d="M20 32C1 20 18 15 20 23 23 15 39 20 20 32"/></svg>日子<span>私密日历</span></div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="5" width="36" height="33" rx="10" fill="currentColor"/><path stroke="#fff1ec" d="M3 15h34M12 2v8m16-8v8" stroke-width="3.5" stroke-linecap="round"/><path fill="#fff6f1" d="M20 32C1 20 18 15 20 23 23 15 39 20 20 32"/></svg>日子<span>日历</span></div>
   <nav id="app-nav" aria-label="日历页面" hidden>
     <button id="show-memories" aria-controls="memories" aria-current="page">纪念日</button>
+    <button id="show-calendar" aria-controls="calendar">日历</button>
     <button id="show-subscribe" aria-controls="subscribe">订阅设置</button>
   </nav>
   <button id="lock" class="btn light" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>锁定</button>
-  <div id="private-note" class="muted"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>私密空间</div>
+  <div id="private-note" class="muted"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>已锁定</div>
 </header>
 <main class="wrap">
   <section id="login" aria-labelledby="welcome-title">
@@ -1494,7 +1577,7 @@ dialog .note,#range-hint { margin-top:9px }
       <h1 id="welcome-title">把重要的日子，<br>好好收藏。</h1>
     </div>
     <div class="login-card">
-      <h2>欢迎回来</h2><p>输入访问密钥，打开你的私密日历。</p>
+      <h2>欢迎回来</h2><p>输入访问密钥，打开你的日历。</p>
       <label for="key">访问密钥</label>
       <div class="with-icon">
         <input id="key" type="password" placeholder="请输入访问密钥" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="login-status">
@@ -1538,6 +1621,34 @@ dialog .note,#range-hint { margin-top:9px }
         <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>回收站 <span id="trash-total" class="badge">0</span></summary>
         <div id="trash"></div>
       </details>
+    </section>
+    <section id="calendar" aria-label="日历" hidden>
+      <div class="month-layout">
+        <div class="month-panel panel">
+          <div class="month-bar">
+            <div class="period"><select id="month-year" aria-label="年"></select><select id="month-number" aria-label="月"></select></div>
+            <div class="month-nav">
+              <button class="icon-btn" id="prev-month" aria-label="上个月"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+              <button class="btn light" id="month-today">今天</button>
+              <button class="icon-btn" id="next-month" aria-label="下个月"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div id="month-grid" role="group" aria-label="选择日期"></div>
+          <div class="month-key"><span>纪念日</span><span>节日</span><span>节气</span><button id="month-retry" hidden>重试加载节日</button></div>
+        </div>
+        <div class="agenda">
+          <section class="day-info panel" aria-labelledby="day-title">
+            <div class="day-heading"><h2 id="day-title"></h2><button id="date-add" class="icon-btn" aria-label="为选中日期添加纪念日" title="添加纪念日"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+            <p id="day-lunar"></p>
+            <div id="day-items" aria-live="polite"></div>
+          </section>
+          <section class="month-list panel" aria-labelledby="month-list-title">
+            <h3 id="month-list-title">本月纪念日 <span id="month-total" class="badge"></span></h3>
+            <div id="month-events"></div>
+          </section>
+        </div>
+      </div>
     </section>
     <dialog id="editor" aria-labelledby="editor-title">
       <div class="editor-heading"><h2 id="editor-title">添加纪念日</h2><button class="icon-btn" id="cancel-edit" aria-label="关闭编辑器"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
@@ -1605,17 +1716,191 @@ function setVisible(input, toggle, visible) {
 for (const [input, toggle] of [[byId('key'), byId('toggle-key')], [byId('subscription'), byId('toggle-link')]]) {
   toggle.onclick = () => setVisible(input, toggle, input.type === 'password');
 }
-function showPage(subscribe) {
-  byId('memories').hidden = subscribe;
-  byId('subscribe').hidden = !subscribe;
-  const current = subscribe ? byId('show-subscribe') : byId('show-memories');
-  for (const button of byId('app-nav').children) button.removeAttribute('aria-current');
-  current.setAttribute('aria-current', 'page');
+function showPage(page) {
+  for (const button of byId('app-nav').children) {
+    const id = button.getAttribute('aria-controls');
+    byId(id).hidden = id !== page;
+    if (id === page) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  if (page === 'calendar') renderMonth();
   setVisible(byId('subscription'), byId('toggle-link'), false);
   window.scrollTo(0, 0);
 }
-byId('show-memories').onclick = () => showPage(false);
-byId('show-subscribe').onclick = () => showPage(true);
+for (const button of byId('app-nav').children) button.onclick = () => showPage(button.getAttribute('aria-controls'));
+
+// Keep the public day labels separate from the unlocked list of personal events.
+let calendarToday = '', selectedDate = '', calendarEvents = [];
+const monthCache = new Map();
+const pad = number => String(number).padStart(2, '0');
+const monthEnd = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+const weekText = date => '星期' + '日一二三四五六'[new Date(date).getUTCDay()];
+const monthGrid = byId('month-grid');
+for (let year = 1900; year <= 2100; year++) byId('month-year').add(new Option(year + '年', year));
+for (let n = 1; n <= 12; n++) byId('month-number').add(new Option(n + '月', n));
+
+function monthOccurrences(month) {
+  const [year, n] = month.split('-').map(Number);
+  const last = month + '-' + pad(monthEnd(year, n));
+  const occurrences = new Map();
+  for (const event of calendarEvents) {
+    const date = event.repeat === 'none' ? event.date : month.slice(0, 4) + event.date.slice(4);
+    if (date.slice(0, 7) !== month || date < event.date || date > last) continue;
+    if (!occurrences.has(date)) occurrences.set(date, []);
+    occurrences.get(date).push(event);
+  }
+  return occurrences;
+}
+
+async function loadMonth(month) {
+  const { signal } = session;
+  const record = { loading: true };
+  monthCache.set(month, record);
+  try {
+    const response = await fetch('/private/month?month=' + month, {
+      headers: { Authorization: 'Bearer ' + accessKey }, signal,
+      credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+    });
+    if (!response.ok) throw new Error();
+    record.days = await response.json();
+  } catch {
+    if (signal.aborted) return;
+    record.failed = true;
+  }
+  record.loading = false;
+  if (signal.aborted) return;
+  if (monthCache.size > 18) monthCache.delete(monthCache.keys().next().value);
+  if (!byId('calendar').hidden && selectedDate.startsWith(month)) renderMonth();
+}
+function dayRow(type, name, tone, event) {
+  const editable = event && canEdit;
+  const row = document.createElement(editable ? 'button' : 'div');
+  const tag = document.createElement('span');
+  tag.className = 'day-tag ' + tone;
+  tag.textContent = type;
+  row.className = 'day-entry';
+  row.append(tag, name);
+  if (editable) {
+    row.setAttribute('aria-label', '编辑 ' + event.title);
+    row.append(byId('event-template').content.querySelector('.edit svg').cloneNode(true));
+    row.onclick = () => openEditor(event);
+  }
+  byId('day-items').append(row);
+}
+function renderAgenda(info, occurrences) {
+  const day = info.days?.[selectedDate];
+  byId('day-title').textContent = monthDay(selectedDate) + ' · ' + weekText(selectedDate);
+  byId('day-lunar').textContent = day ? '农历' + day.lunar : info.loading ? '正在加载节日…' : '节日暂时无法加载';
+  byId('date-add').hidden = !canEdit;
+  byId('day-items').replaceChildren();
+  for (const event of occurrences.get(selectedDate) || []) {
+    const years = Number(selectedDate.slice(0, 4)) - Number(event.date.slice(0, 4));
+    dayRow(years ? years + ' 周年' : '纪念日', event.title, 'memory', event);
+  }
+  for (const name of day?.festivals || []) dayRow('节日', name, 'festival');
+  if (day?.term) dayRow('节气', day.term, 'term');
+  if (day?.schedule) dayRow(day.schedule === '休' ? '放假' : '补班', day.holiday, 'term');
+  if (day && !byId('day-items').childElementCount) byId('day-items').textContent = '这一天没有特别安排。';
+  const list = byId('month-events');
+  list.replaceChildren();
+  for (const date of [...occurrences.keys()].sort()) {
+    for (const event of occurrences.get(date)) {
+      const link = document.createElement('button'), time = document.createElement('time');
+      link.className = 'event-link';
+      time.dateTime = date;
+      time.textContent = date.slice(8) + ' 日';
+      link.append(time, event.title);
+      if (date === selectedDate) link.setAttribute('aria-current', 'date');
+      link.onclick = () => {
+        selectDate(date);
+        byId('day-title').scrollIntoView({ block: 'nearest' });
+      };
+      list.append(link);
+    }
+  }
+  byId('month-total').textContent = list.childElementCount;
+  if (!list.childElementCount) list.textContent = '本月暂无纪念日。';
+}
+function renderMonth() {
+  if (!accessKey || !selectedDate || byId('calendar').hidden) return;
+  const month = selectedDate.slice(0, 7);
+  const [year, n] = month.split('-').map(Number);
+  if (!monthCache.has(month)) loadMonth(month);
+  const info = monthCache.get(month);
+  const occurrences = monthOccurrences(month);
+  byId('month-year').value = year;
+  byId('month-number').value = n;
+  byId('prev-month').disabled = month === '1900-01';
+  byId('next-month').disabled = month === '2100-12';
+  byId('month-retry').hidden = !info.failed;
+  const keepFocus = monthGrid.contains(document.activeElement);
+  monthGrid.replaceChildren();
+  const offset = (new Date(month + '-01').getUTCDay() + 6) % 7;
+  for (let i = 0; i < offset; i++) monthGrid.append(document.createElement('span'));
+  const last = monthEnd(year, n);
+  for (let i = 1; i <= last; i++) {
+    const date = month + '-' + pad(i), day = info.days?.[date];
+    const events = occurrences.get(date) || [];
+    const cell = document.createElement('button'), number = document.createElement('b');
+    const label = document.createElement('small'), marker = document.createElement('em');
+    cell.className = 'day-cell';
+    cell.dataset.date = date;
+    cell.classList.toggle('weekend', (offset + i - 1) % 7 >= 5);
+    cell.classList.toggle('has-events', events.length > 0);
+    cell.setAttribute('aria-pressed', String(date === selectedDate));
+    cell.tabIndex = date === selectedDate ? 0 : -1;
+    if (date === calendarToday) cell.setAttribute('aria-current', 'date');
+    number.textContent = i;
+    if (day) {
+      const festival = day.festivals[0];
+      label.textContent = festival || day.term || (day.lunar.endsWith('初一') ? day.lunar.slice(0, -2) : day.lunar.slice(-2));
+      label.className = festival ? 'festival' : day.term ? 'term' : '';
+      if (day.schedule) {
+        const tag = document.createElement('span');
+        tag.className = 'schedule' + (day.schedule === '班' ? ' work' : '');
+        tag.textContent = day.schedule;
+        cell.append(tag);
+      }
+    }
+    if (events.length) marker.textContent = events.length > 1 ? events.length + ' 个纪念日' : events[0].title;
+    cell.title = [date, weekText(date), day?.lunar, ...(day?.festivals || []), day?.term, day?.schedule, ...events.map(event => event.title)].filter(Boolean).join(' · ');
+    cell.setAttribute('aria-label', cell.title);
+    cell.append(number, label, marker);
+    cell.onclick = () => selectDate(date);
+    monthGrid.append(cell);
+  }
+  if (keepFocus) monthGrid.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+  renderAgenda(info, occurrences);
+}
+function selectDate(date) {
+  if (date < '1900-01-01' || date > '2100-12-31') return;
+  selectedDate = date;
+  renderMonth();
+}
+function moveMonth(shift) {
+  const target = new Date(Date.UTC(Number(byId('month-year').value), Number(byId('month-number').value) - 1 + shift, 1));
+  const last = monthEnd(target.getUTCFullYear(), target.getUTCMonth() + 1);
+  selectDate(target.toISOString().slice(0, 8) + pad(Math.min(Number(selectedDate.slice(8)), last)));
+}
+byId('month-number').onchange = byId('month-year').onchange = () => moveMonth(0);
+byId('prev-month').onclick = () => moveMonth(-1);
+byId('next-month').onclick = () => moveMonth(1);
+byId('month-today').onclick = () => selectDate(calendarToday);
+byId('month-retry').onclick = () => { monthCache.delete(selectedDate.slice(0, 7)); renderMonth(); };
+byId('date-add').onclick = () => { if (!saving && canEdit) openEditor(null, selectedDate); };
+monthGrid.onkeydown = event => {
+  const delta = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  selectDate(new Date(Date.parse(selectedDate) + delta * 86400000).toISOString().slice(0, 10));
+};
+function clearMonth() {
+  selectedDate = calendarToday = '';
+  calendarEvents = [];
+  monthCache.clear();
+  for (const id of ['month-grid','day-items','day-lunar','day-title','month-total','month-events']) byId(id).replaceChildren();
+  byId('month-year').selectedIndex = byId('month-number').selectedIndex = -1;
+}
 
 function monthDay(date) {
   return Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日';
@@ -1696,6 +1981,10 @@ function renderState(data) {
   canEdit = data.editable;
   byId('add-event').disabled = !canEdit;
   byId('read-only').hidden = canEdit;
+  calendarToday = data.today;
+  if (!selectedDate) selectedDate = calendarToday;
+  calendarEvents = data.events;
+  renderMonth();
   renderBanner(data);
   byId('event-total').textContent = data.events.length;
   byId('events').replaceChildren(...data.events.map(eventCard));
@@ -1719,12 +2008,12 @@ function renderState(data) {
   }
 }
 
-function openEditor(event) {
+function openEditor(event, date = '') {
   if (saving || !canEdit) return;
   editingId = event?.id || null;
   byId('editor-title').textContent = event ? '编辑纪念日' : '添加纪念日';
   byId('event-title').value = event?.title || '';
-  byId('event-date').value = event?.date || '';
+  byId('event-date').value = event?.date || date;
   byId('event-repeat').value = event?.repeat || 'yearly';
   byId('remove-event').hidden = !event;
   byId('editor-status').textContent = '';
@@ -1783,6 +2072,10 @@ async function mutate(change) {
     const data = await response.json();
     if (signal.aborted) return;
     closeEditor();
+    if (change.action === 'save' && !byId('calendar').hidden &&
+        (change.repeat === 'none' || change.date > selectedDate || change.date.slice(5) !== selectedDate.slice(5))) {
+      selectedDate = change.date;
+    }
     if (change.action !== 'remove') byId('event-search').value = '';
     renderState(data);
     notify({save:'纪念日已保存', remove:'已移入回收站，可在列表下方恢复', restore:'纪念日已恢复'}[change.action]);
@@ -1836,6 +2129,7 @@ function lock() {
   accessKey = '';
   revision = 0;
   canEdit = false;
+  clearMonth();
   setSaving(false);
   closeEditor();
   clearTimeout(toastTimer);
@@ -1848,7 +2142,7 @@ function lock() {
   for (const id of ['key','event-search','subscription','years']) byId(id).value = '';
   for (const input of byId('subscribe').querySelectorAll('input[type=checkbox],input[type=radio]')) input.checked = input.defaultChecked;
   setVisible(byId('key'), byId('toggle-key'), false);
-  showPage(false);
+  showPage('memories');
   byId('unlock').disabled = false;
   byId('key').focus({preventScroll:true});
 }
@@ -1866,7 +2160,7 @@ byId('unlock').onclick = async () => {
   status.textContent = '正在验证…';
   try {
     const response = await requestEvents(key);
-    if (!response.ok) throw new Error(response.status === 401 ? '访问密钥不正确，请重新输入。' : response.status === 503 ? '私密日历尚未配置完成。' : '暂时无法读取，请稍后重试。');
+    if (!response.ok) throw new Error(response.status === 401 ? '访问密钥不正确，请重新输入。' : response.status === 503 ? '日历尚未配置完成。' : '暂时无法读取，请稍后重试。');
     const data = await response.json();
     if (signal.aborted) return;
     renderState(data);
@@ -1876,7 +2170,7 @@ byId('unlock').onclick = async () => {
     setVisible(byId('key'), byId('toggle-key'), false);
     byId('login').hidden = byId('private-note').hidden = true;
     byId('app-nav').hidden = byId('lock').hidden = byId('protected').hidden = false;
-    showPage(false);
+    showPage('memories');
   } catch (error) {
     if (!signal.aborted) status.textContent = error instanceof TypeError ? '暂时无法读取，请检查网络或访问密钥。' : error.message;
   } finally {
@@ -1889,19 +2183,49 @@ byId('key').onkeydown = event => { if (event.key === 'Enter' && !event.isComposi
 </html>`;
 }
 
+// Only public date metadata is calculated here. No D1 access or external requests.
+async function monthMetadata(month) {
+  const [year, number] = month.split('-').map(Number);
+  const { default: { Solar, HolidayUtil } } = await import('lunar-javascript');
+  const { FIXED_FESTIVALS, getDynamicFestivals } = await getFestivals();
+  const dynamic = getDynamicFestivals(year);
+  const days = {};
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  for (let day = 1; day <= length; day++) {
+    const date = month + '-' + String(day).padStart(2, '0');
+    const lunar = Solar.fromYmd(year, number, day).getLunar();
+    const holiday = HolidayUtil.getHoliday(date);
+    const festivals = [FIXED_FESTIVALS[date.slice(5)]?.name, ...lunar.getFestivals()];
+    for (const event of dynamic) if (event.date === date) festivals.push(event.name);
+    days[date] = {
+      lunar: lunar.getMonthInChinese() + '月' + lunar.getDayInChinese(),
+      festivals: [...new Set(festivals.filter(Boolean))],
+      term: lunar.getJieQi() || '',
+      schedule: holiday ? (holiday.isWork() ? '班' : '休') : '',
+      holiday: holiday?.getName() || '',
+    };
+  }
+  return days;
+}
+
 async function handlePrivateCalendar(request, env, generatePublic) {
   const url = new URL(request.url);
   const write = request.method === 'POST' && url.pathname === '/private/events';
   if (request.method !== 'GET' && request.method !== 'HEAD' && !write) return privateResponse('Method not allowed', 405);
   const page = url.pathname === '/private' || url.pathname === '/private/';
   if (page) return privateResponse(request.method === 'HEAD' ? null : privateCalendarHTML(), 200, 'text/html; charset=utf-8');
-  if (url.pathname !== '/private/events' && url.pathname !== '/private/calendar.ics') return privateResponse('Not found', 404);
+  if (!['/private/events', '/private/calendar.ics', '/private/month'].includes(url.pathname)) return privateResponse('Not found', 404);
   if (!env.CALENDAR_TOKEN || env.CALENDAR_TOKEN.length < 32 || (!env.ANNIVERSARIES_JSON && !env.CALENDAR_DB)) return privateResponse('Private calendar not configured', 503);
   const bearer = request.headers.get('Authorization');
   const supplied = bearer?.startsWith('Bearer ') ? bearer.slice(7) : url.searchParams.get('token');
   if (!await privateTokenMatches(supplied, env.CALENDAR_TOKEN)) return privateResponse('Unauthorized', 401);
   if (write && (!bearer?.startsWith('Bearer ') || request.headers.get('Origin') !== url.origin)) return privateResponse('Forbidden', 403);
   try {
+    if (url.pathname === '/private/month') {
+      const month = url.searchParams.get('month') || '';
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '1900-01' || month > '2100-12') return privateResponse('Invalid month', 400);
+      return privateResponse(request.method === 'HEAD' ? null : JSON.stringify(await monthMetadata(month)), 200, 'application/json; charset=utf-8');
+    }
     const state = await loadPrivateState(env);
     if (write) return updatePrivateState(request, env, state);
     const events = state.events;
@@ -1925,7 +2249,7 @@ async function handlePrivateCalendar(request, env, generatePublic) {
         const publicICS = await generatePublic({ sources, holidayApi: null, year: range, icons });
         if (!publicICS.startsWith('BEGIN:VCALENDAR') || !publicICS.includes('END:VCALENDAR')) throw new Error('Invalid calendar');
         const personalEvents = ics.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g) || [];
-        ics = publicICS.replace(/X-WR-CALNAME:[^\r\n]*/, 'X-WR-CALNAME:我的私密定制日历')
+        ics = publicICS.replace(/X-WR-CALNAME:[^\r\n]*/, 'X-WR-CALNAME:我的定制日历')
           .replace(/END:VCALENDAR\s*$/, personalEvents.join('') + 'END:VCALENDAR\r\n');
       }
       return privateResponse(request.method === 'HEAD' ? null : ics, 200, 'text/calendar; charset=utf-8');
