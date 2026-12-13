@@ -1201,88 +1201,692 @@ function privateICS(events, icons = false) {
 }
 
 function privateCalendarHTML() {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f5f2"><title>日子 · 我的私密纪念日</title><style>
-:root{color-scheme:light;--bg:#f6f5f2;--surface:#fff;--ink:#292a2e;--muted:#6f7078;--line:#e7e5e1;--accent:#77566f;--accent-dark:#5d3d55;--soft:#f3edf2;--green:#426857;--radius:22px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button,a,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}button,a,input,select,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b89caf}input:focus,select:focus,textarea:focus{outline:3px solid #e5d9e2;border-color:var(--accent)}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.35;letter-spacing:-.035em}h2{font-size:20px}p{color:var(--muted)}[hidden]{display:none!important}.wrap{width:min(1280px,calc(100% - 80px));margin:auto}.topbar{border-bottom:1px solid var(--line);background:rgba(246,245,242,.96)}.topbar-inner{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;gap:12px;align-items:center}.brand-mark{display:grid;place-items:center;width:42px;height:46px;border-radius:12px;background:var(--accent);color:white;font-family:serif;font-size:24px;box-shadow:inset 0 0 0 1px #ffffff30}.brand strong{font-size:22px;letter-spacing:.12em}.brand small{display:block;font-size:11px;letter-spacing:.16em;color:var(--muted)}.private-badge{color:var(--green);font-size:12px;display:flex;align-items:center;gap:6px}.private-badge:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.header-actions{display:flex;align-items:center;gap:30px}.header-nav{display:flex;gap:8px}.header-nav a{padding:10px 14px;border-radius:10px;color:var(--muted)}.header-nav a:hover{color:var(--accent);background:var(--soft)}.btn{min-height:46px;border-radius:12px;padding:10px 18px;border:1px solid transparent;background:var(--accent);color:white;font-weight:600;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:background .15s,transform .15s}.btn:hover{background:var(--accent-dark)}.btn:active{transform:translateY(1px)}.secondary{background:white;color:var(--ink);border:1px solid var(--line)}.secondary:hover{background:var(--soft);border-color:#d5c7d1}.ghost{color:var(--muted);background:transparent;border-color:transparent}.ghost:hover{background:var(--soft);color:var(--accent)}.full{width:100%}.eyebrow{text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--accent);margin-bottom:14px}.login-layout{margin:0 auto;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:100px;max-width:1080px;min-height:calc(100svh - 160px);padding:64px 0}.login-story h1{font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif;font-weight:500;font-size:clamp(36px,4vw,52px);line-height:1.4;letter-spacing:.01em}.login-story>p:not(.eyebrow){font-size:16px;max-width:340px;margin:20px 0 32px;line-height:1.9}.story-art{width:240px;height:152px;position:relative;margin:8px 0 30px}.paper{position:absolute;left:35px;top:4px;width:165px;height:134px;border:1px solid #d3c5cb;border-radius:13px;background:#eee4e9;transform:rotate(-10deg)}.paper.front{left:57px;top:8px;background:#fffdf9;transform:rotate(6deg);box-shadow:0 12px 30px #54394c0c;text-align:center;overflow:hidden}.paper.front:before{content:'每一天';display:block;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:4px;padding:10px;color:var(--muted)}.paper-heart{font-family:Georgia,serif;color:var(--accent);font-size:54px;line-height:1.25}.story-note{font-size:12px;letter-spacing:.06em;color:var(--muted)}.login-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:38px;box-shadow:0 18px 60px #30262b06}.login-card h2{font-size:25px;margin-bottom:9px}.login-card>p{margin-bottom:30px}.field{margin-top:18px}.field>label,fieldset>legend{display:block;font-size:13px;font-weight:600;margin-bottom:8px}.field input,.field select,.field textarea,.search{display:block;width:100%;min-width:0;border:1px solid #dcdad7;border-radius:11px;background:#fff;padding:12px 13px;color:var(--ink);min-height:46px;transition:border-color .15s}input::placeholder,textarea::placeholder{color:#94929a;font-size:13px}input[type=date]{min-height:48px;width:100%;max-width:100%;appearance:none;-webkit-appearance:none}input[type=date]::-webkit-date-and-time-value{text-align:left}.login-card .btn{margin-top:22px}.login-note{font-size:12px;text-align:center;margin-top:22px!important;margin-bottom:0!important}.login-layout+footer{margin-top:0}.page-hero{display:flex;justify-content:space-between;align-items:center;gap:30px;padding:46px 0 34px}.page-hero h1{font-size:32px;font-weight:600;margin-bottom:10px}.page-hero .eyebrow{margin-bottom:8px}.date-pill{font-size:12px;background:#ecebe7;border-radius:50px;padding:8px 13px;white-space:nowrap;align-self:flex-start}.dashboard{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}.list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.list-heading h2{display:flex;align-items:center;gap:9px;white-space:nowrap}.number-badge{background:#eae5e8;color:var(--accent);padding:1px 8px;border-radius:7px;font-size:12px;font-weight:500}.search{max-width:210px;background:transparent;min-height:42px;padding:9px 12px;font-size:13px}.events-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.event-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:25px;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}.event-card:nth-child(4n+1){background:#fbf6f8;border-color:#e9dfe6}.event-card:nth-child(4n+2){background:#f2f7f3;border-color:#dde7df}.event-card:nth-child(4n+3){background:#faf6ee;border-color:#e8e1d6}.event-card:before{content:'';height:3px;width:36px;background:#b99aaf;border-radius:10px;margin-bottom:20px}.event-card:nth-child(4n+2):before{background:#9fb7a6}.event-card:nth-child(4n+3):before{background:#c8b58a}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.event-card h3{font-size:18px;font-weight:600;overflow-wrap:anywhere;flex:1}.repeat-label{font-size:10px;padding:3px 7px;border-radius:6px;background:#ffffffa8;border:1px solid #00000008;white-space:nowrap;color:var(--muted)}.event-date{font-size:12px;margin-top:7px}.count{display:flex;align-items:baseline;gap:7px;margin:21px 0 2px;color:var(--accent);font-variant-numeric:tabular-nums;flex-wrap:wrap}.count strong{font-size:clamp(38px,3.6vw,54px);font-weight:500;line-height:1.15;letter-spacing:-.05em}.count span{font-size:13px}.event-card:nth-child(4n+2) .count{color:#456a56}.elapsed-caption{font-size:12px;overflow-wrap:anywhere;line-height:1.75;min-height:22px}.next-date{border-top:1px solid #292a2e12;margin-top:19px;padding-top:14px;font-size:12px;line-height:1.9}.daily-label{font-size:11px;color:var(--green);margin-top:5px}.daily-label.off{color:var(--muted)}.card-actions{display:flex;gap:8px;margin-top:auto;padding-top:18px}.card-actions button{font-size:12px;min-height:40px;padding:7px 12px;background:#ffffffb3;border:1px solid #292a2e0c;border-radius:9px;color:#4e4a50}.card-actions button:hover{background:white;border-color:#c5b2c0}.card-actions .remove{margin-left:auto;background:transparent;border-color:transparent;color:#7b7379}.card-actions .remove:hover{color:#9c4554;background:#f4e8e9}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;min-width:0}.panel-subtitle{font-size:12px;margin-top:6px}.editor-panel{position:sticky;top:24px}.editor-panel h2{font-size:19px}.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor-panel .two-fields{grid-template-columns:1fr}.editor-panel .field{margin-top:18px}.switch-row{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px}.switch-row input{appearance:none;-webkit-appearance:none;width:34px;height:20px;flex:0 0 34px;border-radius:14px;background:#d4d3d6;position:relative;cursor:pointer;margin:0;transition:background .15s}.switch-row input:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:transform .15s;box-shadow:0 1px 3px #0002}.switch-row input:checked{background:var(--accent)}.switch-row input:checked:before{transform:translateX(14px)}.switch-row input:focus-visible{outline:3px solid #b89caf;outline-offset:3px}.daily-setting{padding:16px 0 20px;margin-top:6px}.hint{font-size:11px;line-height:1.8;margin-top:8px;color:var(--muted)}.editor-actions{margin-top:20px;display:flex;flex-direction:column;gap:8px}.editor-foot{font-size:11px;text-align:center;margin-top:13px}.editor-status{color:var(--accent);font-size:12px;margin-top:10px;overflow-wrap:anywhere}.editor-status:empty{display:none}.empty-state{grid-column:1/-1;text-align:center;padding:42px 20px;border:1px dashed #cec6cb;border-radius:20px;font-size:13px}.empty-state strong{display:block;font-size:18px;margin-bottom:9px;color:var(--ink)}.trash-panel{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}.trash-panel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;list-style:none}.trash-panel summary::-webkit-details-marker{display:none}.trash-panel summary:before{content:'›';font-size:18px;transition:transform .15s}.trash-panel[open] summary:before{transform:rotate(90deg)}.trash-panel #trash{font-size:12px;color:var(--muted)}.trash-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.trash-row p{overflow-wrap:anywhere;min-width:0}.trash-row button{flex-shrink:0;min-height:40px;font-size:12px}.subscription-section{margin-top:44px}.section-heading{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}.section-heading p{font-size:12px}.subscription-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}.subscription-grid h3{font-size:16px;margin-bottom:20px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:12px;min-height:48px;background:#fcfcfb}.choice:has(input:checked){border-color:#cdb9c7;background:#f7f1f5;color:var(--accent-dark)}.choice input{width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:var(--accent);cursor:pointer}.subscription-settings{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:end;margin-top:6px}fieldset{border:0;padding:0;margin:0;min-width:0}.segmented{display:flex;padding:4px;background:#f0eeef;border-radius:10px;min-height:46px;gap:3px}.segmented label{flex:1;text-align:center;position:relative;cursor:pointer;font-size:12px}.segmented label span{display:block;padding:8px 6px;border-radius:7px;white-space:nowrap}.segmented input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}.segmented input:checked+span{background:white;color:var(--accent-dark);box-shadow:0 1px 5px #00000009}.segmented input:focus-visible+span{outline:2px solid var(--accent)}#generate{margin-top:20px;min-height:43px;font-size:12px}.steps{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}.step-number{width:24px;height:24px;flex:0 0 24px;background:var(--soft);color:var(--accent);display:grid;place-items:center;border-radius:50%;font-size:11px}.steps strong{font-size:13px;font-weight:500;display:block}.steps p{font-size:12px;margin-top:3px}.link-box{margin-top:21px;padding:16px;background:#f6f5f3;border:1px solid var(--line);border-radius:14px}.link-box label{font-size:11px;color:var(--muted)}#subscription{width:100%;resize:vertical;min-height:82px;max-height:180px;border:0;background:transparent;font-size:11px;line-height:1.7;padding:10px 0;margin:0;word-break:break-all;color:#6c626b}#copy{margin-top:4px;font-size:13px}.safety-note{font-size:11px;color:var(--muted);margin-top:13px;line-height:1.8}.details-help{margin-top:16px;color:var(--muted);font-size:11px}.details-help summary{cursor:pointer;min-height:32px}.details-help p{line-height:1.9;margin-top:8px}.footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:22px 0;margin-top:45px;color:#7d787d;font-size:11px;letter-spacing:.04em}#message{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;max-width:min(480px,calc(100vw - 32px));padding:13px 20px;background:#343038;color:#fff;border-radius:12px;box-shadow:0 8px 32px #30263022;font-size:13px;text-align:center;overflow-wrap:anywhere}#message:empty{display:none}.mobile-add{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(min-width:1500px){.dashboard{grid-template-columns:minmax(0,1fr) 370px}.editor-panel .two-fields{grid-template-columns:1fr 1fr}}
-@media(max-width:1100px){.wrap{width:calc(100% - 48px)}.dashboard{grid-template-columns:minmax(0,1fr) 310px;gap:20px}.events-grid{gap:12px}.event-card{padding:20px}.card-top{flex-wrap:wrap}.count strong{font-size:44px}.login-layout{gap:54px}.panel{padding:23px}.subscription-settings{grid-template-columns:1fr}.page-hero h1{font-size:29px}}
-@media(max-width:900px){.dashboard{grid-template-columns:1fr}.editor-panel{position:static}.editor-panel .two-fields{grid-template-columns:1fr 1fr}.editor-actions{flex-direction:row}.editor-actions .btn{flex:1}.editor-foot{text-align:left}.subscription-grid{grid-template-columns:1fr 1fr;gap:18px}.choices{grid-template-columns:1fr}.mobile-add{display:inline-flex}.list-heading{flex-wrap:wrap}.list-heading .search{margin-left:auto}.login-layout{gap:30px}.login-card{padding:28px}.login-story h1{font-size:37px}.header-actions{gap:12px}.header-nav a{padding:10px}.private-badge{display:none}}
-@media(max-width:600px){html{scroll-padding-top:20px}.wrap{width:calc(100% - 36px)}.topbar-inner{min-height:75px;gap:10px}.brand{gap:9px}.brand-mark{width:34px;height:39px;border-radius:10px;font-size:21px}.brand strong{font-size:19px}.brand small{font-size:9px}.header-nav a{padding:8px;font-size:12px}.header-actions{gap:1px}#lock{padding:8px;font-size:12px;min-height:44px}.login-layout{display:block;min-height:0;padding:42px 0 24px}.login-story h1{font-size:34px;line-height:1.45}.login-story>p:not(.eyebrow){font-size:14px;margin:13px 0 24px}.story-art,.story-note{display:none}.login-card{padding:26px 23px;border-radius:22px}.login-card h2{font-size:22px}.login-card>p{font-size:13px;margin-bottom:24px}.login-note{font-size:11px!important}.page-hero{padding:29px 0 25px;display:block}.page-hero h1{font-size:27px;margin-bottom:7px}.page-hero>div>p:last-child{font-size:12px}.date-pill{display:inline-flex;margin-top:16px;font-size:11px;padding:5px 10px}.eyebrow{font-size:10px}.list-heading{gap:12px;margin-bottom:15px}.list-heading h2{font-size:18px}.list-heading .search{order:3;max-width:none;width:100%;background:#fff}.mobile-add{margin-left:auto;min-height:40px;padding:8px 12px;font-size:12px}.events-grid{grid-template-columns:1fr;gap:14px}.event-card{padding:23px}.event-card:before{margin-bottom:17px}.event-card h3{font-size:20px}.card-top{flex-wrap:nowrap}.count{margin-top:20px}.count strong{font-size:52px}.card-actions button{min-height:44px;padding:8px 14px}.panel{padding:23px;border-radius:20px}.dashboard{gap:24px}.editor-panel .two-fields{grid-template-columns:1fr 1fr}.field input,.field select,.field textarea{font-size:16px;padding:12px 10px}.field>label{font-size:12px}.switch-row{font-size:12px}.switch-row input{flex-shrink:0}.subscription-section{margin-top:33px}.section-heading{display:block}.section-heading h2{font-size:21px}.section-heading p{margin-top:6px}.subscription-grid{grid-template-columns:1fr;gap:16px}.choices{grid-template-columns:1fr 1fr;gap:9px}.choice{padding:11px 10px;font-size:12px;gap:7px}.subscription-settings{grid-template-columns:1fr}.subscription-settings fieldset{margin-top:14px}.segmented label span{padding:9px}.footer{margin-top:30px;padding:20px 0 25px;font-size:10px;flex-wrap:wrap;gap:6px}.footer span:last-child{margin-left:auto}.trash-panel{margin-top:12px}.editor-actions{flex-direction:column}.safety-note{font-size:11px}#message{bottom:max(18px,env(safe-area-inset-bottom));width:max-content}.header-nav{gap:0}}
-@media(max-width:360px){.wrap{width:calc(100% - 28px)}.header-nav a{padding:8px 5px}.brand small{display:none}.editor-panel .two-fields,.choices{grid-template-columns:1fr}.page-hero h1{font-size:24px}.panel{padding:20px}.event-card{padding:20px}.card-top{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style></head><body>
-<header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="/private" aria-label="日子，私密日历首页"><span class="brand-mark" aria-hidden="true">日</span><span><strong>日子</strong><small>MY LITTLE CALENDAR</small></span></a><div class="header-actions"><span class="private-badge">私密空间</span><nav id="app-nav" class="header-nav" aria-label="页面导航" hidden><a href="#memories">纪念日</a><a href="#subscribe">订阅设置</a></nav><button id="lock" class="btn ghost" hidden>锁定</button></div></div></header>
+  return String.raw`<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcf9f7">
+  <title>日子 · 私密日历</title>
+  <style>
+:root {
+  color-scheme: light;
+  --paper:#fcf9f7; --ink:#392b35; --muted:#766771; --line:#ede3e3;
+  --rose:#a83e5d; --blush:#fbedef; --shadow:0 6px 22px #75495308;
+  --serif:"Songti SC", "STSong", "Noto Serif CJK SC", serif;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased }
+h1,h2,h3,p,fieldset,legend { margin:0; padding:0; border:0 }
+h1,h2,h3 { line-height:1.38; font-weight:650 }
+h1 { font-size:24px } h2 { font-size:20px } h3 { font-size:18px }
+p,.muted { color:var(--muted) }
+button,select,input { font:inherit; color:inherit; margin:0; max-width:100%; min-width:0; accent-color:var(--rose) }
+button,summary,label:has(input[type=checkbox]),label:has(input[type=radio]),select { cursor:pointer; -webkit-tap-highlight-color:transparent }
+button { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:none; background:none; padding:0; font-weight:550; white-space:nowrap; transition:background .16s,color .16s }
+button:disabled { opacity:.55; cursor:default }
+:focus-visible { outline:3px solid #bb567991; outline-offset:3px }
+input:not([type=radio],[type=checkbox]),select { display:block; width:100%; border:1px solid #e5d9da; background:white; border-radius:12px; height:46px; padding:0 13px; font-size:15px }
+input::placeholder { color:#978990 }
+input:not([type=radio],[type=checkbox]):focus,select:focus { border-color:#bf6b82; outline:3px solid #faebef; outline-offset:0 }
+input[type=date] { min-width:0; appearance:none; -webkit-appearance:none }
+input::-webkit-date-and-time-value { text-align:left }
+label,legend { display:block; font-size:14px; font-weight:550; margin:22px 0 9px }
+.btn { padding:0 18px; height:44px; border-radius:12px; font-size:14px }
+.primary { color:#fff; background:var(--rose); box-shadow:0 3px 8px #a83e5d17 }
+.light { background:white; border:1px solid var(--line); color:#6a5560 }
+.full { width:100%; height:48px; font-size:16px; margin-top:20px }
+.text-btn { color:var(--rose); min-height:44px }
+.icon { fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; width:1.22em; height:1.22em; flex:none }
+.icon-btn { width:42px; height:42px; border-radius:12px; flex:none; color:var(--muted) }
+.close { transform:rotate(45deg); font-size:20px }
+.with-icon { position:relative }
+.with-icon input:not([type=radio],[type=checkbox]) { padding-right:46px }
+.with-icon button { position:absolute; top:50%; transform:translateY(-50%); right:2px }
+[aria-pressed=false] .slash { display:none }
+.wrap { width:min(1080px,100% - 88px); margin-inline:auto }
+.bar,.brand,nav,.note,#private-note,.toolbar,.event-top,.event-bottom,.actions,.editor-heading,.trash-row,summary { display:flex; align-items:center }
+.bar { height:92px; justify-content:space-between; position:relative }
+.brand { font-size:23px; font-weight:700; letter-spacing:.045em; gap:10px }
+.brand svg { width:35px; height:35px; color:var(--rose) }
+.brand span { border-left:1px solid #e2d4d5; padding-left:13px; margin-left:3px; font-size:14px; font-weight:450; color:var(--muted); line-height:1.25 }
+nav { position:absolute; left:50%; transform:translateX(-50%); background:#f2eaea; padding:4px; border-radius:14px }
+nav button { padding:0 22px; height:37px; border-radius:11px; color:var(--muted); font-size:14px }
+nav [aria-current] { background:white; box-shadow:0 1px 5px #65304010; color:var(--rose) }
+#lock { height:39px; padding:0 14px }
+#private-note,.note { font-size:13px; gap:6px }
+#login { display:grid; grid-template-columns:1.06fr 1fr; max-width:984px; min-height:528px; margin:clamp(20px,calc((100svh - 700px)/2),152px) auto 48px; background:white; box-shadow:0 16px 60px #6923340b,0 2px 8px #58343e06; border-radius:30px; overflow:hidden; border:1px solid var(--line) }
+.art-defs,.scene { position:absolute; pointer-events:none }
+.scene { bottom:0; height:100%; right:0 }
+.story,.banner { position:relative; overflow:hidden; background:#faeae5 }
+.story .scene { height:75%; right:50%; transform:translateX(50%); width:auto }
+.story h1 { position:relative; font:700 clamp(33px,3vw,44px)/1.5 var(--serif); color:#67394a; letter-spacing:.07em; margin:11% 0 0 11% }
+.login-card { align-self:center; padding:50px clamp(36px,5vw,70px) }
+.login-card h2 { font-size:29px; margin-bottom:9px }
+.login-card label { margin-top:35px }
+.login-card #key { height:50px }
+.login-card .note { justify-content:center; margin-top:22px }
+.login-card .btn { gap:12px }
+.error:not(:empty) { margin-top:10px; font-size:14px; color:#ac3046 }
+#protected { padding-bottom:calc(55px + env(safe-area-inset-bottom)) }
+.banner { isolation:isolate; display:flex; align-items:center; min-height:222px; border-radius:24px; background:#f9e5e1 }
+.banner .scene { z-index:-2; height:auto; width:59%; bottom:-3% }
+.banner::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#f9e5e1 41%,#f9e5e100 68%) }
+.highlight { width:58%; padding:32px 0 32px 4.3% }
+#today { color:#805263; font-size:14px }
+#upcoming { margin:17px 0 8px; color:#5a3143; font:700 32px/1.4 var(--serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#countdown { color:#743e51; font-size:15px }
+#countdown strong { color:var(--rose); font-size:23px; font-weight:650; line-height:1; font-variant-numeric:tabular-nums }
+.toolbar { gap:14px; margin:34px 0 19px }
+.toolbar h1 { flex:1; display:flex; align-items:center; gap:10px }
+.badge { display:inline-block; background:#f1e9e9; color:#795967; border-radius:8px; padding:2px 8px; font:600 13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif; text-align:center }
+.search { margin:0; width:224px; font-weight:400 }
+.search .icon { position:absolute; top:50%; transform:translateY(-50%); left:14px; color:var(--muted) }
+.search #event-search { height:44px; padding:0 12px 0 40px; font-size:14px; appearance:none }
+#events,.subscription-grid,.pair,.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px }
+.panel { background:white; border-radius:20px; border:1px solid var(--line); box-shadow:var(--shadow) }
+.event-card { padding:23px 25px 21px; --cal-bg:#fff0ef; --cal-ink:#a9405c; --cal-top:#f1adab }
+.event-card:nth-child(4n+2) { --cal-bg:#f3effb; --cal-ink:#745399; --cal-top:#c7b0e0 }
+.event-card:nth-child(4n+3) { --cal-bg:#eaf5f1; --cal-ink:#37675e; --cal-top:#95c4b0 }
+.event-card:nth-child(4n+4) { --cal-bg:#fff2df; --cal-ink:#97592d; --cal-top:#eab37b }
+.event-top { gap:14px }
+.event-top time { position:relative; flex:none; text-align:center; width:52px; line-height:1.1; border-radius:12px; color:var(--cal-ink); background:var(--cal-bg); border-top:7px solid var(--cal-top); padding:5px 0 6px; font-size:12px; font-weight:550; font-variant-numeric:tabular-nums }
+.event-top time::before,.event-top time::after { content:""; position:absolute; top:-10px; left:12px; width:4px; height:8px; border-radius:4px; background:var(--cal-ink) }
+.event-top time::after { left:auto; right:12px }
+.event-top b { display:block; font-size:22px }
+.event-name { flex:1; min-width:0; overflow-wrap:anywhere }
+.event-date { font-size:13px; margin-top:4px }
+.edit { align-self:flex-start; margin:-7px -9px 0 0 }
+.event-bottom { justify-content:space-between; flex-wrap:wrap; border-top:1px solid #f3ecec; margin-top:19px; padding-top:16px; gap:7px 14px }
+.count { font-size:14px; white-space:nowrap }
+.count strong { margin:0 5px; font-size:32px; letter-spacing:-.035em; font-weight:600; color:var(--ink); line-height:1.2; font-variant-numeric:tabular-nums }
+.next-date { font-size:13px; color:var(--cal-ink) }
+.empty { padding:36px 16px; text-align:center }
+#read-only { margin-top:14px }
+details { margin-top:20px; font-size:14px; color:var(--muted) }
+summary { width:fit-content; min-height:44px; gap:8px; font-weight:550; list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:rotate(45deg); margin:-3px 4px 0 }
+details[open] summary::after { transform:rotate(225deg); margin-top:4px }
+.trash-row { gap:12px; padding:10px 0; justify-content:space-between; border-top:1px solid var(--line); overflow-wrap:anywhere }
+.trash-row button { flex:none }
+body:has(dialog[open]) { overflow:hidden }
+dialog { width:min(460px,100% - 32px); padding:28px; border:0; border-radius:24px; color:var(--ink); box-shadow:0 14px 70px #572b3b2a }
+dialog::backdrop { background:#38243054; backdrop-filter:blur(4px) }
+.editor-heading { justify-content:space-between; margin:-6px -8px 0 0 }
+.pair { gap:12px; grid-template-columns:1.3fr 1fr }
+.pair>div,fieldset { min-width:0 }
+dialog .note,#range-hint { margin-top:9px }
+.actions { margin-top:25px; justify-content:space-between; gap:12px }
+#save-event { margin-left:auto }
+#remove-event { font-size:14px }
+#subscribe { padding-top:22px }
+#subscribe-title { margin-bottom:6px }
+.subscription-grid { margin-top:26px; gap:24px; align-items:start }
+.subscription-grid .panel { padding:30px }
+.choices { gap:10px; margin:22px 0 }
+.choices label { margin:0; border:1px solid var(--line); display:flex; align-items:center; gap:9px; border-radius:12px; min-height:48px; padding:9px 14px; font-weight:450 }
+.choices input { width:17px; height:17px; flex:none }
+.choices label:has(:checked) { background:#fff7f7; border-color:#e6bdc8; color:#812d47 }
+.segmented { display:flex; padding:4px; border-radius:12px; background:#f6f0f0 }
+.segmented label { position:relative; margin:0; flex:1; text-align:center }
+.segmented span { display:block; padding:8px; border-radius:9px; color:var(--muted) }
+.segmented input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100% }
+.segmented :checked+span { background:white; color:var(--rose); box-shadow:0 1px 5px #65304010 }
+.segmented :focus-visible+span { outline:2px solid var(--rose) }
+.subscribe-link ol { padding-left:20px; line-height:1.9; margin:20px 0 30px }
+.subscribe-link .note { margin-bottom:10px }
+.subscribe-link details { border-top:1px solid var(--line); padding-top:12px }
+#message:not(:empty) { position:fixed; z-index:3; bottom:calc(24px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:90%; text-align:center; padding:12px 22px; background:#422c38; border-radius:15px; font-size:14px; color:#fff; box-shadow:0 4px 12px #48213125; pointer-events:none }
+@media(hover:hover) {
+  .primary:enabled:hover { background:#8f304e }
+  .light:enabled:hover,.icon-btn:enabled:hover { background:var(--blush); color:var(--rose) }
+  nav button:hover,summary:hover { color:var(--rose) }
+  .text-btn:hover { text-decoration:underline }
+}
+@media(max-width:960px) {
+  .wrap { width:calc(100% - 52px) }
+  .banner { min-height:202px }
+  .banner .scene { width:63%; bottom:0 }
+  .banner::before { background:linear-gradient(90deg,#f9e5e1 37%,#f9e5e100 70%) }
+  .event-card,.subscription-grid .panel { padding:20px }
+  .event-top { gap:11px }
+  .event-bottom { align-items:baseline }
+  .choices label { padding:9px; gap:6px; font-size:13px }
+  .next-date { flex-basis:100% }
+  .story .scene { height:66% }
+  #login { min-height:470px }
+}
+@media(max-width:740px) {
+  .wrap { width:min(540px,100% - 36px) }
+  .bar { height:auto; min-height:72px; flex-wrap:wrap; padding-block:16px; row-gap:15px }
+  .brand { font-size:21px; gap:8px }
+  .brand svg { width:31px; height:31px }
+  .brand span { font-size:13px; padding-left:10px }
+  nav { position:static; transform:none; order:3; width:100% }
+  nav button { flex:1; height:36px }
+  #lock { height:36px }
+  #login { grid-template-columns:100%; margin:8px 0 28px; border-radius:24px }
+  .birds { transform:translate(132px,-34px) }
+  .story { height:clamp(185px,54vw,255px) }
+  .story h1 { font-size:clamp(22px,5.9vw,30px); margin:6% 0 0 7%; letter-spacing:.035em }
+  .story .scene { height:auto; width:108%; min-width:342px; right:-5%; transform:none; bottom:-5% }
+  .login-card { padding:27px clamp(21px,6vw,34px) 26px }
+  .login-card h2 { font-size:23px; margin-bottom:6px }
+  .login-card label { margin-top:24px }
+  .login-card .note { margin-top:18px }
+  .banner { min-height:176px; border-radius:19px }
+  .banner .scene { width:76%; right:-11%; bottom:0 }
+  .banner::before { background:linear-gradient(90deg,#f9e5e1 35%,#f9e5e100 70%),linear-gradient(#f9e5e1 0%,#f9e5e100 48%) }
+  .highlight { width:62%; padding:22px 0 25px 20px }
+  #today { font-size:12px }
+  #upcoming { margin:12px 0 6px; font-size:24px }
+  #countdown { font-size:13px; text-wrap:balance }
+  #countdown strong { font-size:19px }
+  .toolbar { flex-wrap:wrap; gap:14px; margin:24px 0 15px }
+  h1,h2 { font-size:20px }
+  .toolbar h1 { gap:6px }
+  .toolbar .btn { height:40px; padding:0 12px; gap:4px }
+  .search { width:100%; order:3 }
+  #events,.subscription-grid { grid-template-columns:100%; gap:14px }
+  .event-card { padding:20px 19px; border-radius:17px }
+  .event-bottom { margin-top:16px; padding-top:14px; align-items:center }
+  .count strong { font-size:28px }
+  .next-date { flex-basis:auto; font-size:12px }
+  .event-name h3 { font-size:17px }
+  .event-date { font-size:12px }
+  #subscribe { padding-top:8px }
+  #subscribe-title { font-size:23px }
+  .subscription-grid { margin-top:18px }
+  input:not([type=radio],[type=checkbox]),select,.search #event-search { font-size:16px }
+  dialog { margin:auto auto 0; width:100%; max-width:100%; max-height:95dvh; border-radius:24px 24px 0 0; padding:24px 20px calc(23px + env(safe-area-inset-bottom)) }
+  .pair { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) }
+}
+@media(max-width:380px) {
+  .wrap { width:calc(100% - 26px) }
+  .story .scene { right:50%; transform:translateX(50%) }
+  .toolbar { gap:10px }
+  .toolbar h1 { font-size:18px }
+  .toolbar .btn { font-size:13px; padding:0 10px }
+  .highlight { padding-left:14px }
+  #upcoming { font-size:21px }
+  .pair { grid-template-columns:1fr }
+  .choices { gap:6px }
+  .choices label { padding:8px 5px; gap:5px; font-size:12px }
+  .actions .btn { font-size:13px; padding:0 11px }
+  .event-card,.subscription-grid .panel { padding:17px 14px }
+}
+@media(prefers-reduced-motion:reduce) { button { transition:none } }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="art-defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#faeae5"/><stop offset=".44" stop-color="#f9d0c5"/><stop offset=".67" stop-color="#ffe6c2"/><stop offset="1" stop-color="#efa8a8"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffdeb9"/><stop offset="1" stop-color="#df94a5"/></linearGradient>
+    <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#ac6079"/><stop offset="1" stop-color="#773f62"/></linearGradient>
+    <g id="flower"><path d="M0 1q1 6-3 17m3-9q-6-1-7-5 5 0 7 5m-2 5q1-5 7-6-1 4-7 6" fill="#efa5a9" stroke="#eea0aa" stroke-width="1.2"/>
+      <path fill="currentColor" d="M0 0C-11 4-9-7-3-4-7-11 3-13 2-6 9-13 12-2 5-2 12 3 4 8 2 3-1 11-7 4 0 0"/><circle r="2.3" cy="-1.8" fill="#ffc375"/></g>
+    <path id="spark" d="M0-8Q1 0 6 0 0 1 0 8-1 0-6 0 0-1 0-8" fill="#fffce2"/>
+    <g id="bunny">
+      <path d="M-11-44C-29-82-10-83-6-49L-2-50C-4-85 13-80 7-48 23-42 24-24 13-21 28-6 19 4 5 4H-9C-27 4-23-13-16-22-26-30-24-39-11-44" fill="currentColor"/>
+      <path d="M-12-49q-9-25-5-23 4 1 8 22m9-1q1-26 5-22 2 3-2 23" fill="#f2b4b2"/>
+      <circle cx="-8" cy="-6" r="7.4" fill="#fffafa"/>
+    </g>
+    <g id="vista">
+      <path fill="url(#sky)" d="M0 0H720V400H0z"/>
+      <circle cx="346" cy="229" r="121" fill="#fff0ca" opacity=".24"/><circle cx="346" cy="229" r="86" fill="#ffebc3" opacity=".6"/>
+      <circle cx="346" cy="229" r="64" fill="#fff9d8"/>
+      <g fill="#fff6e8" opacity=".72">
+        <path d="M-15 165q20-20 62-18 38-42 78-9 25-3 41 12 32-2 55 15Z"/>
+        <path d="M472 124q24-12 58-10 17-20 37-12 34-39 71 2 46-3 69 20Z"/>
+        <path d="M432 172q20-11 41-7 24-24 50-4 34 1 47 11Z"/>
+      </g>
+      <path class="birds" d="M245 112q8-3 14 5 0-10 10-13m13 32q6-1 9 4 1-7 7-9m-78-3q6-2 10 4 1-7 7-10" stroke="#ad6976" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <use href="#spark" x="408" y="88"/><use href="#spark" x="175" y="99"/><use href="#spark" x="652" y="158"/>
+      <path fill="#f1b6b2" d="M0 218Q65 157 151 214T298 237Q351 217 418 226C488 227 519 162 601 194Q672 223 720 187V310H0Z"/>
+      <path fill="#db909d" d="M0 185C117 171 203 272 333 258 473 240 509 209 556 221 620 238 672 191 720 193V295H0Z"/>
+      <path fill="url(#lake)" d="M0 259H720V400H0z"/>
+      <path fill="#bd738b" d="M0 210Q61 207 156 246L260 264 109 274 0 289ZM720 205C628 200 550 266 421 265L720 290Z"/>
+      <g stroke-linecap="round" fill="none">
+        <path d="M304 262h97m-75 6h46m-58 7h67m-92 6h35m10 0h28m16 0h20m-76 7h35m-50 9h42m4 8h46m-112 3h32m-10 12h79" stroke="#fff6d4" stroke-width="3.7"/>
+        <path d="M110 290h73m26-16h24m-14 23h53m127-18h58m-18 14h70m-182 42h37m-178-21h38" stroke="#ffe2c8" stroke-width="2.4"/>
+      </g>
+      <path fill="#c87a90" d="M0 263Q160 276 328 374Q586 254 720 251V400H0Z"/>
+      <path fill="url(#hill)" d="M0 286Q108 275 265 338C378 381 415 319 531 324Q636 319 720 278V400H0Z"/>
+      <ellipse cx="476" cy="343" rx="60" ry="6.8" fill="#824764" opacity=".43"/>
+      <use href="#bunny" transform="translate(455 337) scale(-1.08 1.08) rotate(-6)" color="#ffe1c1"/>
+      <use href="#bunny" transform="translate(493 339) scale(.9) rotate(-8)" color="#fff9ef"/>
+      <path fill="#c54d6b" d="M477 253C452 235 472 227 477 239 486 226 500 238 477 253"/>
+      <g fill="#ffc5ad"><circle cx="383" cy="357" r="3"/><circle cx="571" cy="334" r="2.6"/><circle cx="602" cy="346" r="3"/><circle cx="165" cy="346" r="2.6"/><circle cx="269" cy="365" r="3"/></g>
+      <g color="#ffc4bc"><use href="#flower" transform="translate(154 314) rotate(-18) scale(1.4)"/><use href="#flower" x="560" y="339"/><use href="#flower" x="408" y="353"/><use href="#flower" transform="translate(621 316) rotate(-16) scale(1.7)"/><use href="#flower" x="304" y="378"/></g>
+      <g color="#fff2dd"><use href="#flower" x="173" y="331"/><use href="#flower" x="251" y="353"/><use href="#flower" transform="translate(599 324) rotate(32) scale(1.2)"/><use href="#flower" transform="translate(369 365) rotate(-14) scale(1.3)"/></g>
+      <path fill="#74405f" d="M0 339Q73 310 214 400H0ZM436 400Q593 366 720 311V400Z"/>
+    </g>
+  </defs>
+</svg>
+<svg width="0" height="0" class="art-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="i-lock" d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2v-8q0-2 2-2ZM12 15v2"/>
+    <g id="i-eye"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3.4"/></g>
+    <path id="i-plus" d="M5 12h14M12 5v14"/>
+    <path id="i-trash" d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/>
+    <path id="i-pen" d="m15 5 4 4M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Z"/>
+    <path id="i-arrow" d="M3 12h17m-6-6 6 6-6 6"/>
+  </defs>
+</svg>
+<header class="bar wrap">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="5" width="36" height="33" rx="10" fill="currentColor"/><path stroke="#fff1ec" d="M3 15h34M12 2v8m16-8v8" stroke-width="3.5" stroke-linecap="round"/><path fill="#fff6f1" d="M20 32C1 20 18 15 20 23 23 15 39 20 20 32"/></svg>日子<span>私密日历</span></div>
+  <nav id="app-nav" aria-label="日历页面" hidden>
+    <button id="show-memories" aria-controls="memories" aria-current="page">纪念日</button>
+    <button id="show-subscribe" aria-controls="subscribe">订阅设置</button>
+  </nav>
+  <button id="lock" class="btn light" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>锁定</button>
+  <div id="private-note" class="muted"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>私密空间</div>
+</header>
 <main class="wrap">
-<section id="login" class="login-layout" aria-labelledby="welcome-title"><div class="login-story"><p class="eyebrow">Small moments, lasting memories</p><h1 id="welcome-title">让重要的日子，<br>一直被记得。</h1><p>记下相遇、生日和每一次心动。<br>让平常的一天，也有值得期待的意义。</p><div class="story-art" aria-hidden="true"><div class="paper"></div><div class="paper front"><span class="paper-heart">♡</span></div></div><span class="story-note">时间向前，记忆留在这里。</span></div><div class="login-card"><p class="eyebrow">Your private space</p><h2>打开你的日历</h2><p>输入访问密钥，回到属于你的纪念日。</p><div class="field"><label for="key">访问密钥</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="输入你的日历访问密钥"></div><button id="unlock" class="btn full">解锁纪念日 <span aria-hidden="true">→</span></button><p class="login-note">纪念日与订阅链接仅在解锁后显示</p></div></section>
-<div id="protected" hidden><header class="page-hero"><div><p class="eyebrow">Every day counts</p><h1>日子在走，记忆在这里。</h1><p>珍藏每个重要时刻，看时间慢慢积累。</p></div><p id="today" class="date-pill"></p></header>
-<div class="dashboard"><section id="memories" aria-labelledby="memories-title"><div class="list-heading"><h2 id="memories-title">我的纪念日 <span id="event-total" class="number-badge">0</span></h2><label class="sr-only" for="event-search">搜索纪念日</label><input id="event-search" class="search" type="search" placeholder="搜索一个日子…"><a href="#editor" class="btn secondary mobile-add">＋ 添加纪念日</a></div><div id="events" class="events-grid"></div><p id="search-empty" class="empty-state" hidden>没有找到这个日子，换个关键词试试。</p><details class="trash-panel"><summary>回收站 <span id="trash-total" class="number-badge">0</span></summary><div id="trash"></div></details></section>
-<section id="editor" class="panel editor-panel" aria-labelledby="editor-title"><p class="eyebrow">A day to remember</p><h2 id="editor-title">添加纪念日</h2><p class="panel-subtitle">把值得记住的那一天，留在这里。</p><div class="field"><label for="event-title">名称 <span style="font-weight:400;color:var(--muted)">· 可带 emoji</span></label><input id="event-title" maxlength="120" placeholder="例如：生日、旅行、第一次见面"></div><div class="two-fields"><div class="field"><label for="event-date">日期（公历）</label><input id="event-date" type="date" min="1900-01-01" max="2100-12-31"></div><div class="field"><label for="event-repeat">重复方式</label><select id="event-repeat"><option value="yearly">每年重复</option><option value="none">不重复（仅当天）</option></select></div></div><div class="editor-actions"><button id="save-event" class="btn full">保存纪念日</button><button id="cancel-edit" class="btn secondary" hidden>取消编辑</button></div><p id="editor-status" class="editor-status" role="status"></p><p class="editor-foot">保存后，现有订阅会在下次同步时更新。</p></section></div>
-<section id="subscribe" class="subscription-section" aria-labelledby="subscribe-title"><div class="section-heading"><h2 id="subscribe-title">让日历，也记得。</h2><p>选择喜欢的内容，订阅到你的手机或电脑。</p></div><div class="subscription-grid"><div class="panel"><h3>01 · 定制订阅内容</h3><div class="choices"><label class="choice"><input id="anniversaries" type="checkbox" checked>我的纪念日</label><label class="choice"><input class="source" type="checkbox" value="holidays" checked>节假日与调休</label><label class="choice"><input class="source" type="checkbox" value="lunar" checked>农历日历</label><label class="choice"><input class="source" type="checkbox" value="solar" checked>二十四节气</label><label class="choice"><input class="source" type="checkbox" value="festivals" checked>普通节日</label><label class="choice"><input class="source" type="checkbox" value="yiji">宜忌日历</label></div><div class="subscription-settings"><div class="field"><label for="years">其他日历的年份范围</label><input id="years" inputmode="numeric" placeholder="留空：当年及后两年"></div><fieldset><legend>图标样式</legend><div class="segmented"><label><input type="radio" name="icons" value="true"><span>带图标 ♡</span></label><label><input type="radio" name="icons" value="false" checked><span>不带图标</span></label></div></fieldset></div><button id="generate" class="btn secondary full">更新订阅链接 <span aria-hidden="true">↗</span></button></div><div class="panel"><h3>02 · 添加到你的日历</h3><div class="steps"><span class="step-number">1</span><div><strong>复制专属链接</strong><p>下方链接包含刚刚选择的日历内容。</p></div></div><div class="steps"><span class="step-number">2</span><div><strong>在日历应用中添加订阅</strong><p>选择“添加订阅日历”，粘贴链接即可。</p></div></div><div class="link-box"><label for="subscription">专属订阅链接</label><textarea id="subscription" readonly spellcheck="false"></textarea><button id="copy" class="btn full">复制订阅链接</button></div><p class="safety-note">链接包含访问密钥，请勿公开分享。更换密钥后，旧链接会失效。</p><details class="details-help"><summary>关于订阅同步</summary><p>选择“每年重复”的纪念日，仅在每年同月同日显示；选择“不重复”的项目，仅在指定日期显示。累计天数可在网页查看。修改后，请等待日历应用刷新订阅。</p></details></div></div></section></div>
-<footer class="footer"><span>把日子过成值得纪念的样子。</span><span>日子 · 私密日历</span></footer></main><p id="message" role="status" aria-live="polite"></p>
+  <section id="login" aria-labelledby="welcome-title">
+    <div class="story">
+      <svg class="scene" viewBox="0 0 720 400" aria-hidden="true"><use href="#vista"/></svg>
+      <h1 id="welcome-title">把重要的日子，<br>好好收藏。</h1>
+    </div>
+    <div class="login-card">
+      <h2>欢迎回来</h2><p>输入访问密钥，打开你的私密日历。</p>
+      <label for="key">访问密钥</label>
+      <div class="with-icon">
+        <input id="key" type="password" placeholder="请输入访问密钥" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="login-status">
+        <button id="toggle-key" class="icon-btn" aria-label="显示密钥" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/><path class="slash" d="M3 3l18 18"/></svg></button>
+      </div>
+      <p id="login-status" role="alert" class="error"></p>
+      <button id="unlock" class="btn primary full"><span>解锁日历</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <p class="note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>锁定后，页面会清除访问密钥</p>
+    </div>
+  </section>
+  <div id="protected" hidden>
+    <section id="memories" aria-labelledby="memories-title">
+      <div class="banner">
+        <svg class="scene" viewBox="0 0 720 400" aria-hidden="true"><use href="#vista"/></svg>
+        <div class="highlight">
+          <p id="today"></p>
+          <h2 id="upcoming"></h2>
+          <p id="countdown"></p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <h1 id="memories-title">我的纪念日 <span id="event-total" class="badge">0</span></h1>
+        <label class="with-icon search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="event-search" type="search" aria-label="搜索纪念日" placeholder="搜索名称或日期"></label>
+        <button id="add-event" class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>添加纪念日</button>
+      </div>
+      <div id="events"></div>
+      <template id="event-template">
+        <article class="event-card panel">
+          <div class="event-top">
+            <time><span></span><b></b></time>
+            <div class="event-name"><h3></h3><p class="event-date"></p></div>
+            <button class="icon-btn edit" title="编辑"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg></button>
+          </div>
+          <div class="event-bottom"><p class="count"><span></span><strong></strong>天</p><p class="next-date"></p></div>
+        </article>
+      </template>
+      <p id="search-empty" class="panel empty" role="status" hidden>没有找到匹配的纪念日。<button id="clear-search" class="text-btn">清除搜索</button></p>
+      <p id="empty" class="panel empty" hidden>还没有纪念日，点「添加纪念日」记下第一个日子吧。</p>
+      <p id="read-only" hidden>当前仅可查看，暂时无法编辑纪念日。</p>
+      <details id="recycle">
+        <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>回收站 <span id="trash-total" class="badge">0</span></summary>
+        <div id="trash"></div>
+      </details>
+    </section>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <div class="editor-heading"><h2 id="editor-title">添加纪念日</h2><button class="icon-btn" id="cancel-edit" aria-label="关闭编辑器"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <label for="event-title">名称</label><input id="event-title" maxlength="120" placeholder="例如：第一次旅行 ✈️" autofocus>
+      <div class="pair">
+        <div><label for="event-date">日期（公历）</label><input id="event-date" type="date" min="1900-01-01" max="2100-12-31"></div>
+        <div><label for="event-repeat">重复方式</label><select id="event-repeat"><option value="yearly">每年重复</option><option value="none">不重复</option></select></div>
+      </div>
+      <p class="note">保存后，已订阅的日历会在下次同步时更新。</p>
+      <p id="editor-status" class="error" role="alert"></p>
+      <div class="actions"><button id="remove-event" class="text-btn" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>移入回收站</button><button id="save-event" class="btn primary">保存纪念日</button></div>
+    </dialog>
+    <section id="subscribe" aria-labelledby="subscribe-title" hidden>
+      <h1 id="subscribe-title">订阅设置</h1>
+      <p>选择日历内容，复制链接到手机或电脑的日历应用。</p>
+      <div class="subscription-grid">
+        <div class="panel">
+          <h2>订阅内容</h2>
+          <div class="choices">
+            <label><input id="anniversaries" type="checkbox" checked>我的纪念日</label>
+            <label><input class="source" type="checkbox" value="holidays" checked>节假日与调休</label>
+            <label><input class="source" type="checkbox" value="lunar" checked>农历日历</label>
+            <label><input class="source" type="checkbox" value="solar" checked>二十四节气</label>
+            <label><input class="source" type="checkbox" value="festivals" checked>普通节日</label>
+            <label><input class="source" type="checkbox" value="yiji">宜忌日历</label>
+          </div>
+          <fieldset><legend>图标样式</legend><div class="segmented">
+            <label><input type="radio" name="icons" value="false" checked><span>不带图标</span></label>
+            <label><input type="radio" name="icons" value="true"><span>带图标</span></label>
+          </div></fieldset>
+          <label for="years">公共日历年份 <span class="muted">（可选）</span></label>
+          <input id="years" placeholder="默认当年及后两年" maxlength="9" aria-describedby="range-hint">
+          <p class="note" id="range-hint">填写单年或连续年份，如 2028 或 2028-2030。</p>
+        </div>
+        <div class="panel subscribe-link">
+          <h2>添加到日历</h2>
+          <ol><li>复制下方专属订阅链接。</li><li>在日历应用中选择「添加订阅日历」，粘贴链接。</li></ol>
+          <p class="note">链接随选项自动更新，包含访问密钥，请勿分享。</p>
+          <div class="with-icon"><input id="subscription" type="password" aria-label="专属订阅链接" autocomplete="off" readonly spellcheck="false"><button id="toggle-link" class="icon-btn" aria-pressed="false" aria-label="显示链接"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/><path class="slash" d="M3 3l18 18"/></svg></button></div>
+          <p id="subscription-status" class="error" role="alert"></p>
+          <button id="copy" class="btn full primary">复制订阅链接</button>
+          <details><summary>关于订阅同步</summary><p>每年重复的纪念日仅在每年同月同日显示；不重复的项目仅在指定日期显示。累计天数只在网页显示。修改订阅选项后，请用新链接重新订阅。更换密钥后旧链接会失效。</p></details>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<p id="message" role="status" aria-live="polite"></p>
 <script>
 const byId = id => document.getElementById(id);
-let accessKey='', revision=0, editingId=null, saving=false, canEdit=false;
-function resetEditor() { editingId=null;byId('event-title').value='';byId('event-date').value='';byId('event-repeat').value='yearly';byId('editor-title').textContent='添加纪念日';byId('cancel-edit').hidden=true; }
-function renderState(data) {
- revision=data.revision;canEdit=data.editable;byId('save-event').disabled=!canEdit;byId('editor-status').textContent=canEdit?'':'暂时无法保存，请稍后重试。';
- byId('events').replaceChildren();byId('trash').replaceChildren();byId('today').textContent='今天：'+data.today+'（北京时间）';
- byId('event-total').textContent=data.events.length;byId('trash-total').textContent=(data.trash||[]).length;
- for(const event of data.events) {
-  const card=document.createElement('article'),top=document.createElement('div'),title=document.createElement('h3'),badge=document.createElement('span'),start=document.createElement('p'),count=document.createElement('p'),number=document.createElement('strong'),unit=document.createElement('span'),caption=document.createElement('p'),next=document.createElement('p'),actions=document.createElement('div'),edit=document.createElement('button'),remove=document.createElement('button');
-  card.className='event-card';card.dataset.search=event.title.toLocaleLowerCase();top.className='card-top';title.textContent=event.title;badge.className='repeat-label';badge.textContent=event.repeat==='none'?'不重复':'每年重复';top.append(title,badge);
-  start.className='event-date';start.textContent=event.date+' · 公历';count.className='count';number.textContent=Math.abs(event.elapsedDays).toLocaleString('zh-CN');unit.textContent=event.elapsedDays>=0?'天 · 已经走过':'天 · 即将到来';count.append(number,unit);
-  caption.className='elapsed-caption';caption.textContent=event.elapsedDays>=0?event.title+'距离今天已经'+event.elapsedDays+'天了':'距离'+event.title+'还有'+(-event.elapsedDays)+'天';
-  next.className='next-date';next.textContent=event.repeat==='none'?(event.nextDate?'仅在 '+event.date+' 当天提醒':'当天提醒已结束，不再重复'):'第 '+event.nextAnniversary+' 周年 · '+event.nextDate+' · '+(event.daysUntil===0?'就是今天':'还有 '+event.daysUntil+' 天');
-  edit.textContent='编辑';edit.disabled=!canEdit;edit.setAttribute('aria-label','编辑 '+event.title);edit.onclick=()=>{if(saving)return;editingId=event.id;byId('event-title').value=event.title;byId('event-date').value=event.date;byId('event-repeat').value=event.repeat;byId('editor-title').textContent='编辑纪念日';byId('cancel-edit').hidden=false;byId('editor').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});byId('event-title').focus({preventScroll:true});};
-  remove.textContent='移入回收站';remove.className='remove';remove.disabled=!canEdit;remove.setAttribute('aria-label','移入回收站 '+event.title);remove.onclick=()=>mutate({action:'remove',id:event.id});
-  actions.className='card-actions';actions.append(edit,remove);card.append(top,start,count,caption,next,actions);byId('events').append(card);
- }
- if(!data.events.length){const empty=document.createElement('div'),heading=document.createElement('strong'),hint=document.createElement('p');empty.className='empty-state';heading.textContent='收藏你的第一个日子';hint.textContent='从一个名字和一个日期开始，留下值得记住的时刻。';empty.append(heading,hint);byId('events').append(empty);}
- for(const event of data.trash||[]) {const row=document.createElement('div'),label=document.createElement('p'),restore=document.createElement('button');row.className='trash-row';label.textContent=event.title+' · '+event.date;restore.textContent='恢复';restore.className='btn secondary';restore.disabled=!canEdit;restore.setAttribute('aria-label','恢复 '+event.title);restore.onclick=()=>mutate({action:'restore',id:event.id});row.append(label,restore);byId('trash').append(row);}
- if(!data.trash?.length)byId('trash').textContent='这里暂时没有纪念日。';
- filterEvents();
-}
-function filterEvents(){const query=byId('event-search').value.trim().toLocaleLowerCase();let matches=0;for(const card of byId('events').querySelectorAll('.event-card')){card.hidden=!card.dataset.search.includes(query);if(!card.hidden)matches++;}byId('search-empty').hidden=!query||matches>0;}
-byId('event-search').addEventListener('input',filterEvents);
+const editor = byId('editor');
+let accessKey = '', revision = 0, editingId = null, canEdit = false, saving = false;
+let session = new AbortController(), toastTimer;
 
-async function mutate(change) {
- if(saving||!canEdit)return;saving=true;byId('save-event').disabled=true;byId('editor-status').textContent='正在保存…';
- try {
-  const response=await fetch('/private/events',{method:'POST',headers:{Authorization:'Bearer '+accessKey,'Content-Type':'application/json'},body:JSON.stringify({...change,revision}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-  if(response.status===409){const latest=await fetch('/private/events',{headers:{Authorization:'Bearer '+accessKey},cache:'no-store',credentials:'omit'});if(latest.ok)renderState(await latest.json());throw new Error('其他页面已修改数据，请核对最新列表后再次保存。');}
-  if(!response.ok)throw new Error(response.status===400?'请检查名称、日期和重复方式（最多保存 200 条，含回收站）。':response.status===401?'密钥已失效，请重新解锁。':'保存失败，请稍后重试。');
-  renderState(await response.json());resetEditor();byId('editor-status').textContent='已保存，订阅会在日历应用下次刷新时更新。';
- }catch(error){byId('editor-status').textContent=error.message;}finally{saving=false;byId('save-event').disabled=!canEdit;}
+function notify(text) {
+  clearTimeout(toastTimer);
+  byId('message').textContent = text;
+  toastTimer = setTimeout(() => byId('message').textContent = '', 3200);
 }
-byId('save-event').onclick=()=>{const title=byId('event-title').value.trim(),date=byId('event-date').value;if(!title||!date){byId('editor-status').textContent='请填写名称和日期。';return;}mutate({action:'save',id:editingId,title,date,repeat:byId('event-repeat').value});};
-byId('cancel-edit').onclick=()=>{if(!saving)resetEditor();};
+
+function setVisible(input, toggle, visible) {
+  input.type = visible ? 'text' : 'password';
+  toggle.setAttribute('aria-pressed', String(visible));
+}
+for (const [input, toggle] of [[byId('key'), byId('toggle-key')], [byId('subscription'), byId('toggle-link')]]) {
+  toggle.onclick = () => setVisible(input, toggle, input.type === 'password');
+}
+function showPage(subscribe) {
+  byId('memories').hidden = subscribe;
+  byId('subscribe').hidden = !subscribe;
+  const current = subscribe ? byId('show-subscribe') : byId('show-memories');
+  for (const button of byId('app-nav').children) button.removeAttribute('aria-current');
+  current.setAttribute('aria-current', 'page');
+  setVisible(byId('subscription'), byId('toggle-link'), false);
+  window.scrollTo(0, 0);
+}
+byId('show-memories').onclick = () => showPage(false);
+byId('show-subscribe').onclick = () => showPage(true);
+
+function monthDay(date) {
+  return Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日';
+}
+// A future yearly event starts on its original date, before its first anniversary.
+function upcoming(event) {
+  if (event.elapsedDays <= 0) return { date: event.date, days: -event.elapsedDays };
+  if (!event.nextDate) return null;
+  return { date: event.nextDate, days: event.daysUntil, years: event.nextAnniversary };
+}
+function renderBanner({today, events}) {
+  const weekday = '日一二三四五六'[new Date(today + 'T00:00:00Z').getUTCDay()];
+  byId('today').textContent = today.slice(0, 4) + '年' + monthDay(today) + ' · 星期' + weekday;
+  byId('today').setAttribute('aria-label', '北京时间 ' + byId('today').textContent);
+  let nearest;
+  for (const event of events) {
+    const next = upcoming(event);
+    if (next && (!nearest || next.days < nearest.days)) nearest = { ...next, title: event.title };
+  }
+  const heading = byId('upcoming'), caption = byId('countdown');
+  if (!nearest) {
+    heading.textContent = '值得记住的日子';
+    caption.textContent = events.length ? '已收藏 ' + events.length + ' 个日子' : '从一个特别的日子开始';
+    return;
+  }
+  heading.textContent = nearest.title;
+  const date = monthDay(nearest.date) + (nearest.years ? ' · ' + nearest.years + ' 周年' : '');
+  if (!nearest.days) {
+    caption.textContent = '就是今天 · ' + date;
+    return;
+  }
+  const number = document.createElement('strong');
+  number.textContent = nearest.days.toLocaleString('zh-CN');
+  caption.replaceChildren('还有 ', number, ' 天 · ' + date);
+}
+
+function eventCard(event) {
+  const card = byId('event-template').content.firstElementChild.cloneNode(true);
+  card.dataset.search = (event.title + ' ' + event.date + ' ' + monthDay(event.date)).toLocaleLowerCase();
+  const time = card.querySelector('time');
+  time.dateTime = event.date;
+  time.querySelector('span').textContent = Number(event.date.slice(5, 7)) + '月';
+  time.querySelector('b').textContent = event.date.slice(8);
+  card.querySelector('h3').textContent = event.title;
+  card.querySelector('.event-date').textContent = event.date + (event.repeat === 'none' ? ' · 不重复' : ' · 每年重复');
+  card.querySelector('.count span').textContent = event.elapsedDays < 0 ? '还有' : '已过';
+  card.querySelector('.count strong').textContent = Math.abs(event.elapsedDays).toLocaleString('zh-CN');
+  const next = upcoming(event);
+  const hint = card.querySelector('.next-date');
+  if (next) hint.title = next.date;
+  if (!next) hint.textContent = '已结束';
+  else if (!next.days) hint.textContent = next.years ? '今天是 ' + next.years + ' 周年' : '就是今天';
+  else if (next.years) hint.textContent = '距 ' + next.years + ' 周年还有 ' + next.days + ' 天';
+  else hint.textContent = '星期' + '日一二三四五六'[new Date(event.date).getUTCDay()];
+  const edit = card.querySelector('.edit');
+  edit.setAttribute('aria-label', '编辑 ' + event.title);
+  edit.hidden = !canEdit;
+  edit.onclick = () => openEditor(event);
+  return card;
+}
+function filterEvents() {
+  const query = byId('event-search').value.trim().toLocaleLowerCase();
+  let matches = 0;
+  for (const card of byId('events').children) {
+    card.hidden = !card.dataset.search.includes(query);
+    if (!card.hidden) matches++;
+  }
+  byId('search-empty').hidden = !query || matches > 0 || !byId('events').childElementCount;
+}
+byId('event-search').oninput = filterEvents;
+byId('clear-search').onclick = () => {
+  byId('event-search').value = '';
+  filterEvents();
+  byId('event-search').focus();
+};
+function renderState(data) {
+  revision = data.revision;
+  canEdit = data.editable;
+  byId('add-event').disabled = !canEdit;
+  byId('read-only').hidden = canEdit;
+  renderBanner(data);
+  byId('event-total').textContent = data.events.length;
+  byId('events').replaceChildren(...data.events.map(eventCard));
+  byId('empty').hidden = data.events.length > 0;
+  filterEvents();
+  const trash = data.trash || [];
+  byId('trash-total').textContent = trash.length;
+  byId('trash').replaceChildren();
+  if (!trash.length) byId('trash').textContent = '回收站是空的。';
+  for (const event of trash) {
+    const row = document.createElement('div'), label = document.createElement('span'), restore = document.createElement('button');
+    row.className = 'trash-row';
+    label.textContent = event.title + ' · ' + event.date;
+    restore.textContent = '恢复';
+    restore.className = 'btn light';
+    restore.disabled = !canEdit;
+    restore.setAttribute('aria-label', '恢复 ' + event.title);
+    restore.onclick = () => mutate({action: 'restore', id: event.id});
+    row.append(label, restore);
+    byId('trash').append(row);
+  }
+}
+
+function openEditor(event) {
+  if (saving || !canEdit) return;
+  editingId = event?.id || null;
+  byId('editor-title').textContent = event ? '编辑纪念日' : '添加纪念日';
+  byId('event-title').value = event?.title || '';
+  byId('event-date').value = event?.date || '';
+  byId('event-repeat').value = event?.repeat || 'yearly';
+  byId('remove-event').hidden = !event;
+  byId('editor-status').textContent = '';
+  editor.showModal();
+}
+function closeEditor() {
+  editor.close();
+  editingId = null;
+  byId('event-title').value = byId('event-date').value = byId('editor-status').textContent = '';
+  byId('event-repeat').value = 'yearly';
+}
+byId('add-event').onclick = () => openEditor();
+byId('cancel-edit').onclick = () => { if (!saving) closeEditor(); };
+editor.oncancel = e => { e.preventDefault(); if (!saving) closeEditor(); };
+byId('save-event').onclick = () => {
+  const title = byId('event-title').value.trim(), date = byId('event-date').value;
+  if (!title || !date || !byId('event-date').checkValidity()) {
+    byId('editor-status').textContent = '请填写名称和有效日期。';
+    return;
+  }
+  mutate({action: 'save', id: editingId, title, date, repeat: byId('event-repeat').value});
+};
+byId('remove-event').onclick = () => mutate({action: 'remove', id: editingId});
+function requestEvents(key, change) {
+  const headers = { Authorization: 'Bearer ' + key };
+  const options = { headers, signal: session.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
+  if (change) {
+    options.method = 'POST';
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify({ ...change, revision });
+  }
+  return fetch('/private/events', options);
+}
+function setSaving(value) {
+  saving = value;
+  for (const control of editor.querySelectorAll('button,input,select')) control.disabled = value;
+}
+async function mutate(change) {
+  if (saving || !canEdit) return;
+  const {signal} = session;
+  setSaving(true);
+  byId('editor-status').textContent = '正在保存…';
+  try {
+    const response = await requestEvents(accessKey, change);
+    if (signal.aborted) return;
+    if (response.status === 409) {
+      const latest = await requestEvents(accessKey);
+      if (!latest.ok) throw new Error('数据已变动，请重新解锁后核对。');
+      const data = await latest.json();
+      if (signal.aborted) return;
+      closeEditor();
+      renderState(data);
+      throw new Error('其他页面已修改数据，已刷新列表，请核对后重试。');
+    }
+    if (!response.ok) throw new Error(response.status === 400 ? '请检查名称和日期，含回收站最多保存 200 条。' : response.status === 401 ? '密钥已失效，请重新解锁。' : '保存失败，请稍后重试。');
+    const data = await response.json();
+    if (signal.aborted) return;
+    closeEditor();
+    if (change.action !== 'remove') byId('event-search').value = '';
+    renderState(data);
+    notify({save:'纪念日已保存', remove:'已移入回收站，可在列表下方恢复', restore:'纪念日已恢复'}[change.action]);
+  } catch (error) {
+    if (signal.aborted) return;
+    const text = error instanceof TypeError ? '网络连接失败，请重试。' : error.message;
+    if (editor.open) byId('editor-status').textContent = text;
+    else notify(text);
+  } finally {
+    if (!signal.aborted) setSaving(false);
+  }
+}
 
 function updateSubscription() {
- const sources=Array.from(document.querySelectorAll('.source:checked')).map(input=>input.value);
- if(!sources.length&&!byId('anniversaries').checked){byId('message').textContent='请至少选择一种日历';byId('subscription').value='';return;}
- const year=byId('years').value.trim();
- if(year&&!/^([0-9]{4})(-[0-9]{4})?$/.test(year)){byId('message').textContent='年份格式示例：2026-2028';byId('subscription').value='';return;}
- const link=new URL('/private/calendar.ics',location.origin);link.searchParams.set('token',accessKey);link.searchParams.set('sources',sources.join(','));link.searchParams.set('anniversaries',String(byId('anniversaries').checked));link.searchParams.set('icons',document.querySelector('input[name=icons]:checked').value);if(year)link.searchParams.set('year',year);
- byId('subscription').value=link.href;byId('message').textContent='专属订阅链接已生成';
+  const sources = Array.from(document.querySelectorAll('.source:checked'), input => input.value);
+  const include = byId('anniversaries').checked;
+  const year = byId('years').value.trim();
+  const [first, last = first] = year.split('-').map(Number);
+  let error = '';
+  if (!sources.length && !include) error = '请至少选择一种日历。';
+  else if (year && (!/^\d{4}(-\d{4})?$/.test(year) || first < 1900 || last > 2100 || last < first || last - first > 10)) {
+    error = '年份须在 1900–2100 年内，最多连续 11 年。';
+  }
+  byId('subscription-status').textContent = error;
+  byId('copy').disabled = Boolean(error);
+  byId('subscription').value = '';
+  if (error || !accessKey) return;
+  const link = new URL('/private/calendar.ics', location.origin);
+  link.searchParams.set('token', accessKey);
+  link.searchParams.set('sources', sources.join(','));
+  link.searchParams.set('anniversaries', String(include));
+  link.searchParams.set('icons', document.querySelector('input[name=icons]:checked').value);
+  if (year) link.searchParams.set('year', year);
+  byId('subscription').value = link.href;
 }
-byId('generate').onclick=updateSubscription;
-for(const input of document.querySelectorAll('.source,#anniversaries,input[name=icons],#years'))input.addEventListener('change',()=>{if(accessKey)updateSubscription();});
-function lock() { accessKey='';revision=0;canEdit=false;resetEditor();byId('trash').replaceChildren();byId('editor-status').textContent=''; byId('events').replaceChildren(); byId('subscription').value=''; byId('key').value=''; byId('protected').hidden=true; byId('login').hidden=false;byId('app-nav').hidden=true;byId('lock').hidden=true;byId('event-search').value='';byId('search-empty').hidden=true;byId('event-total').textContent='0';byId('trash-total').textContent='0';byId('key').focus(); byId('today').textContent=''; byId('message').textContent=''; }
-byId('unlock').onclick = async () => {
-  const key=byId('key').value; byId('unlock').disabled=true; byId('message').textContent='正在验证…';
+byId('subscribe').oninput = updateSubscription;
+byId('copy').onclick = async () => {
+  const {signal} = session;
   try {
-    const response=await fetch('/private/events', {headers:{Authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-    if(!response.ok) throw new Error(response.status===401?'访问密钥不正确。':response.status===503?'私密日历尚未配置完成。':'暂时无法读取，请稍后再试。');
-    const data=await response.json();renderState(data);
-    accessKey=key;updateSubscription();
-    byId('today').textContent='今天：'+data.today+'（北京时间）'; byId('key').value=''; byId('login').hidden=true;byId('app-nav').hidden=false;byId('lock').hidden=false; byId('protected').hidden=false;window.scrollTo({top:0,behavior:'instant'}); byId('message').textContent='已解锁';
-  } catch(error) { byId('message').textContent=error.message; } finally { byId('unlock').disabled=false; }
+    await navigator.clipboard.writeText(byId('subscription').value);
+    if (!signal.aborted) notify('订阅链接已复制');
+  } catch {
+    if (!signal.aborted) notify('请点眼睛图标显示链接，再手动复制。');
+  }
 };
-byId('key').onkeydown=event=>{if(event.key==='Enter')byId('unlock').click();};
-byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('subscription').value);byId('message').textContent='订阅链接已复制';byId('copy').textContent='已复制 ✓';setTimeout(()=>byId('copy').textContent='复制订阅链接',2500);}catch{byId('message').textContent='请长按或选中上方链接复制。';}};
-byId('lock').onclick=lock; window.addEventListener('pagehide',lock);
+byId('subscription').onclick = () => { if (byId('subscription').type === 'text') byId('subscription').select(); };
 
-let toastTimer;new MutationObserver(()=>{clearTimeout(toastTimer);if(byId('message').textContent)toastTimer=setTimeout(()=>byId('message').textContent='',8000);}).observe(byId('message'),{childList:true});
-</script></body></html>`;
+function lock() {
+  session.abort();
+  session = new AbortController();
+  accessKey = '';
+  revision = 0;
+  canEdit = false;
+  setSaving(false);
+  closeEditor();
+  clearTimeout(toastTimer);
+  byId('protected').hidden = byId('app-nav').hidden = byId('lock').hidden = true;
+  byId('login').hidden = byId('private-note').hidden = false;
+  byId('recycle').open = false;
+  byId('today').removeAttribute('aria-label');
+  byId('event-total').textContent = byId('trash-total').textContent = '0';
+  for (const id of ['events','trash','upcoming','today','countdown','message','login-status','subscription-status']) byId(id).replaceChildren();
+  for (const id of ['key','event-search','subscription','years']) byId(id).value = '';
+  for (const input of byId('subscribe').querySelectorAll('input[type=checkbox],input[type=radio]')) input.checked = input.defaultChecked;
+  setVisible(byId('key'), byId('toggle-key'), false);
+  showPage(false);
+  byId('unlock').disabled = false;
+  byId('key').focus({preventScroll:true});
+}
+byId('lock').onclick = lock;
+window.addEventListener('pagehide', lock);
+byId('unlock').onclick = async () => {
+  const key = byId('key').value, {signal} = session;
+  const status = byId('login-status');
+  if (!key) {
+    status.textContent = '请先输入访问密钥。';
+    byId('key').focus();
+    return;
+  }
+  byId('unlock').disabled = true;
+  status.textContent = '正在验证…';
+  try {
+    const response = await requestEvents(key);
+    if (!response.ok) throw new Error(response.status === 401 ? '访问密钥不正确，请重新输入。' : response.status === 503 ? '私密日历尚未配置完成。' : '暂时无法读取，请稍后重试。');
+    const data = await response.json();
+    if (signal.aborted) return;
+    renderState(data);
+    accessKey = key;
+    updateSubscription();
+    byId('key').value = status.textContent = '';
+    setVisible(byId('key'), byId('toggle-key'), false);
+    byId('login').hidden = byId('private-note').hidden = true;
+    byId('app-nav').hidden = byId('lock').hidden = byId('protected').hidden = false;
+    showPage(false);
+  } catch (error) {
+    if (!signal.aborted) status.textContent = error instanceof TypeError ? '暂时无法读取，请检查网络或访问密钥。' : error.message;
+  } finally {
+    if (!signal.aborted) byId('unlock').disabled = false;
+  }
+};
+byId('key').onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) byId('unlock').click(); };
+</script>
+</body>
+</html>`;
 }
 
 async function handlePrivateCalendar(request, env, generatePublic) {
