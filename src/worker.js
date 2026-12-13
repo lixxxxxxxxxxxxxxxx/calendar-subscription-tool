@@ -1693,6 +1693,7 @@ dialog .note,#range-hint { margin-top:9px }
           <div class="with-icon"><input id="subscription" type="password" aria-label="专属订阅链接" autocomplete="off" readonly spellcheck="false"><button id="toggle-link" class="icon-btn" aria-pressed="false" aria-label="显示链接"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/><path class="slash" d="M3 3l18 18"/></svg></button></div>
           <p id="subscription-status" class="error" role="alert"></p>
           <button id="copy" class="btn full primary">复制订阅链接</button>
+          ${visitor ? '<button id="check-feed" type="button" class="text-btn">检查订阅链接</button><p class="note" role="status" id="feed-result"></p>' : ''}
           <details><summary>关于订阅同步</summary><p>每年重复的纪念日仅在每年同月同日显示；不重复的项目仅在指定日期显示。累计天数只在网页显示。修改订阅选项后，请用新链接重新订阅。${visitor ? '' : '更换密钥后旧链接会失效。'}</p></details>
         </div>
       </div>
@@ -2107,6 +2108,10 @@ function updateSubscription() {
   }
   byId('subscription-status').textContent = error;
   byId('copy').disabled = Boolean(error);
+  if (visitorMode) {
+    byId('check-feed').disabled = Boolean(error);
+    byId('feed-result').textContent = '';
+  }
   byId('subscription').value = '';
   if (error || !accessKey) return;
   const link = new URL(apiRoot + '/calendar.ics', location.origin);
@@ -2119,6 +2124,34 @@ function updateSubscription() {
   byId('subscription').value = link.href;
 }
 byId('subscribe').oninput = updateSubscription;
+if (visitorMode) byId('check-feed').onclick = async () => {
+  const link = byId('subscription').value;
+  if (!link) return;
+  const result = byId('feed-result');
+  const button = byId('check-feed');
+  button.disabled = true;
+  result.textContent = '正在检查…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(link, { signal: controller.signal, mode: 'same-origin', redirect: 'error', cache: 'no-store' });
+    if (link !== byId('subscription').value) return;
+    if (!response.ok) { result.textContent = '订阅服务返回 HTTP ' + response.status + '，请稍后重试。'; return; }
+    const text = await response.text();
+    if (link !== byId('subscription').value) return;
+    if (!/^text\/calendar\b/i.test(response.headers.get('Content-Type') || '') ||
+        !text.startsWith('BEGIN:VCALENDAR\r\n') || !text.trimEnd().endsWith('END:VCALENDAR')) {
+      result.textContent = '没有收到有效的日历文件，请稍后重试。'; return;
+    }
+    const total = (text.match(/^BEGIN:VEVENT\r?$/gm) || []).length;
+    result.textContent = total ? '检查通过：已读取 ' + total + ' 条日历事件。' : '链接可访问，但目前没有事件。请添加纪念日或选择其他内容。';
+  } catch {
+    if (link === byId('subscription').value) result.textContent = '连接未成功，请换个网络再检查。';
+  } finally {
+    clearTimeout(timeout);
+    if (link === byId('subscription').value) button.disabled = false;
+  }
+};
 byId('copy').onclick = async () => {
   const {signal} = session;
   try {
@@ -2266,7 +2299,7 @@ async function calendarMonthResponse(url, head) {
   return privateResponse(head ? null : JSON.stringify(await monthMetadata(month)), 200, 'application/json; charset=utf-8');
 }
 
-async function subscriptionResponse(request, url, events, generatePublic) {
+async function subscriptionResponse(request, url, events, generatePublic, publicEvents) {
   const allowed = ['holidays', 'lunar', 'solar', 'festivals', 'yiji'];
   const requested = url.searchParams.get('sources') || '';
   const sources = [...new Set(requested.split(',').filter(Boolean))];
@@ -2280,8 +2313,25 @@ async function subscriptionResponse(request, url, events, generatePublic) {
   const match = /^(\d{4})(?:-(\d{4}))?$/.exec(range);
   const first = match && Number(match[1]), last = match && Number(match[2] || match[1]);
   if (!match || first < 1900 || last > 2100 || last < first || last - first > 10) return privateResponse('Invalid year range (maximum 11 years)', 400);
+  // Calendar clients often probe with HEAD. Validate the selection first, but
+  // never fetch the visitor's data or run the lunar generator for that probe.
+  const mime = 'text/calendar; charset=utf-8';
+  if (request.method === 'HEAD') return privateResponse(null, 200, mime);
   let ics = privateICS(includeAnniversaries ? events : [], icons);
-  if (sources.length) {
+  const chunks = [];
+  let covered = Boolean(publicEvents);
+  for (let y = first; covered && y <= last; y++) {
+    for (const source of sources) {
+      const text = publicEvents[source]?.[y]?.[Number(icons)];
+      if (typeof text !== 'string') { covered = false; break; }
+      chunks.push(text);
+    }
+  }
+  if (sources.length && covered) {
+    // Only static public blocks are shared. The visitor component is always fresh.
+    ics = ics.replace('X-WR-CALNAME:我的纪念日', 'X-WR-CALNAME:我的定制日历')
+      .replace(/END:VCALENDAR\r\n$/, () => chunks.join('') + 'END:VCALENDAR\r\n');
+  } else if (sources.length) {
     if (typeof generatePublic !== 'function') return privateResponse('Calendar generator unavailable', 503);
     const publicICS = await generatePublic({ sources, holidayApi: null, year: range, icons });
     if (!publicICS.startsWith('BEGIN:VCALENDAR') || !publicICS.includes('END:VCALENDAR')) throw new Error('Invalid calendar');
@@ -2289,7 +2339,7 @@ async function subscriptionResponse(request, url, events, generatePublic) {
     ics = publicICS.replace(/X-WR-CALNAME:[^\r\n]*/, 'X-WR-CALNAME:我的定制日历')
       .replace(/END:VCALENDAR\s*$/, personalEvents.join('') + 'END:VCALENDAR\r\n');
   }
-  return privateResponse(request.method === 'HEAD' ? null : ics, 200, 'text/calendar; charset=utf-8');
+  return privateResponse(ics, 200, mime);
 }
 
 async function handlePrivateCalendar(request, env, generatePublic) {
@@ -2350,9 +2400,9 @@ export class VisitorCalendar {
   }
 }
 
-async function handleVisitorCalendar(request, env) {
+export async function handleVisitorCalendar(request, env, publicEvents) {
   // Fail closed if the two deployments are ever accidentally mixed.
-  if (!env.VISITOR_CALENDARS || env.CALENDAR_DB || env.CALENDAR_TOKEN || env.ANNIVERSARIES_JSON) {
+  if (env.CALENDAR_MODE !== 'public' || !env.VISITOR_CALENDARS || env.CALENDAR_DB || env.CALENDAR_TOKEN || env.ANNIVERSARIES_JSON) {
     return privateResponse('Invalid calendar deployment', 503);
   }
   const url = new URL(request.url);
@@ -2382,9 +2432,9 @@ async function handleVisitorCalendar(request, env) {
     if (path === '/calendar.ics') {
       const feed = url.searchParams.get('feed');
       if (!/^[a-f0-9]{64}$/.test(feed || '')) return privateResponse('Missing feed', 404);
-      const events = url.searchParams.get('anniversaries') === 'false' ? [] :
+      const events = head || url.searchParams.get('anniversaries') === 'false' ? [] :
         await (await calendar(feed).fetch('https://calendar.internal/feed')).json();
-      return await subscriptionResponse(request, url, events, generateCalendar);
+      return await subscriptionResponse(request, url, events, generateCalendar, publicEvents);
     }
     return privateResponse('Not found', 404);
   } catch {
