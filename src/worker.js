@@ -1110,7 +1110,7 @@ async function loadPrivateState(env) {
   return { events: readPrivateEvents(row.events), revision: row.revision, editable: true };
 }
 
-async function updatePrivateState(request, env, state) {
+async function updateCalendarState(request, state, persist) {
   if (!state.editable) return privateResponse('Editing unavailable', 503);
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return privateResponse('JSON required', 415);
   if (Number(request.headers.get('Content-Length')) > 8192) return privateResponse('Request too large', 413);
@@ -1135,9 +1135,7 @@ async function updatePrivateState(request, env, state) {
     events = readPrivateEvents(JSON.stringify(events));
   } catch { return privateResponse('Invalid event data', 400); }
   if (change.revision !== state.revision) return privateResponse('Calendar changed; reload before saving', 409);
-  const result = await env.CALENDAR_DB.prepare('UPDATE private_calendar SET events = ?, revision = revision + 1 WHERE id = 1 AND revision = ?')
-    .bind(JSON.stringify(events), state.revision).run();
-  if (result.meta.changes !== 1) return privateResponse('Calendar changed; reload before saving', 409);
+  if (!await persist(events, state.revision)) return privateResponse('Calendar changed; reload before saving', 409);
   return privateStateResponse({ events, revision: state.revision + 1, editable: true });
 }
 
@@ -1200,9 +1198,9 @@ function privateICS(events, icons = false) {
   }).join('\r\n') + '\r\n';
 }
 
-function privateCalendarHTML() {
+function privateCalendarHTML(visitor = false) {
   return String.raw`<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-edition="${visitor ? 'visitor' : 'personal'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1568,10 +1566,14 @@ dialog .note,#range-hint { margin-top:9px }
     <button id="show-subscribe" aria-controls="subscribe">订阅设置</button>
   </nav>
   <button id="lock" class="btn light" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>锁定</button>
-  <div id="private-note" class="muted"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>已锁定</div>
+  <div id="private-note" class="muted" ${visitor ? 'hidden' : ''}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>已锁定</div>
 </header>
 <main class="wrap">
-  <section id="login" aria-labelledby="welcome-title">
+  <div id="visitor-start" class="panel empty" ${visitor ? '' : 'hidden'}>
+    <p id="visitor-status" role="status">正在打开日历…</p>
+    <button id="visitor-retry" class="text-btn" hidden>重新加载</button>
+  </div>
+  <section id="login" aria-labelledby="welcome-title" ${visitor ? 'hidden' : ''}>
     <div class="story">
       <svg class="scene" viewBox="0 0 720 400" aria-hidden="true"><use href="#vista"/></svg>
       <h1 id="welcome-title">把重要的日子，<br>好好收藏。</h1>
@@ -1604,6 +1606,7 @@ dialog .note,#range-hint { margin-top:9px }
         <button id="add-event" class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>添加纪念日</button>
       </div>
       <div id="events"></div>
+      ${visitor ? '<p class="note" style="margin-top:14px">纪念日独立保存在云端，仅此浏览器可编辑。清除网站数据或更换浏览器后，将无法再编辑原日历。</p>' : ''}
       <template id="event-template">
         <article class="event-card panel">
           <div class="event-top">
@@ -1686,11 +1689,11 @@ dialog .note,#range-hint { margin-top:9px }
         <div class="panel subscribe-link">
           <h2>添加到日历</h2>
           <ol><li>复制下方专属订阅链接。</li><li>在日历应用中选择「添加订阅日历」，粘贴链接。</li></ol>
-          <p class="note">链接随选项自动更新，包含访问密钥，请勿分享。</p>
+          <p class="note">${visitor ? '链接仅供订阅，持有者可查看所选内容，请勿公开分享。' : '链接随选项自动更新，包含访问密钥，请勿分享。'}</p>
           <div class="with-icon"><input id="subscription" type="password" aria-label="专属订阅链接" autocomplete="off" readonly spellcheck="false"><button id="toggle-link" class="icon-btn" aria-pressed="false" aria-label="显示链接"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/><path class="slash" d="M3 3l18 18"/></svg></button></div>
           <p id="subscription-status" class="error" role="alert"></p>
           <button id="copy" class="btn full primary">复制订阅链接</button>
-          <details><summary>关于订阅同步</summary><p>每年重复的纪念日仅在每年同月同日显示；不重复的项目仅在指定日期显示。累计天数只在网页显示。修改订阅选项后，请用新链接重新订阅。更换密钥后旧链接会失效。</p></details>
+          <details><summary>关于订阅同步</summary><p>每年重复的纪念日仅在每年同月同日显示；不重复的项目仅在指定日期显示。累计天数只在网页显示。修改订阅选项后，请用新链接重新订阅。${visitor ? '' : '更换密钥后旧链接会失效。'}</p></details>
         </div>
       </div>
     </section>
@@ -1700,6 +1703,9 @@ dialog .note,#range-hint { margin-top:9px }
 <script>
 const byId = id => document.getElementById(id);
 const editor = byId('editor');
+const visitorMode = document.documentElement.dataset.edition === 'visitor';
+const apiRoot = visitorMode ? '' : '/private';
+let visitorFeedId = '';
 let accessKey = '', revision = 0, editingId = null, canEdit = false, saving = false;
 let session = new AbortController(), toastTimer;
 
@@ -1757,8 +1763,8 @@ async function loadMonth(month) {
   const record = { loading: true };
   monthCache.set(month, record);
   try {
-    const response = await fetch('/private/month?month=' + month, {
-      headers: { Authorization: 'Bearer ' + accessKey }, signal,
+    const response = await fetch(apiRoot + '/month?month=' + month, {
+      headers: visitorMode ? {} : { Authorization: 'Bearer ' + accessKey }, signal,
       credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
     });
     if (!response.ok) throw new Error();
@@ -2045,7 +2051,7 @@ function requestEvents(key, change) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify({ ...change, revision });
   }
-  return fetch('/private/events', options);
+  return fetch(apiRoot + '/events', options);
 }
 function setSaving(value) {
   saving = value;
@@ -2103,8 +2109,9 @@ function updateSubscription() {
   byId('copy').disabled = Boolean(error);
   byId('subscription').value = '';
   if (error || !accessKey) return;
-  const link = new URL('/private/calendar.ics', location.origin);
-  link.searchParams.set('token', accessKey);
+  const link = new URL(apiRoot + '/calendar.ics', location.origin);
+  if (visitorMode) link.searchParams.set('feed', visitorFeedId);
+  else link.searchParams.set('token', accessKey);
   link.searchParams.set('sources', sources.join(','));
   link.searchParams.set('anniversaries', String(include));
   link.searchParams.set('icons', document.querySelector('input[name=icons]:checked').value);
@@ -2126,7 +2133,7 @@ byId('subscription').onclick = () => { if (byId('subscription').type === 'text')
 function lock() {
   session.abort();
   session = new AbortController();
-  accessKey = '';
+  accessKey = visitorFeedId = '';
   revision = 0;
   canEdit = false;
   clearMonth();
@@ -2134,7 +2141,8 @@ function lock() {
   closeEditor();
   clearTimeout(toastTimer);
   byId('protected').hidden = byId('app-nav').hidden = byId('lock').hidden = true;
-  byId('login').hidden = byId('private-note').hidden = false;
+  byId('login').hidden = byId('private-note').hidden = visitorMode;
+  byId('visitor-start').hidden = !visitorMode;
   byId('recycle').open = false;
   byId('today').removeAttribute('aria-label');
   byId('event-total').textContent = byId('trash-total').textContent = '0';
@@ -2144,11 +2152,12 @@ function lock() {
   setVisible(byId('key'), byId('toggle-key'), false);
   showPage('memories');
   byId('unlock').disabled = false;
-  byId('key').focus({preventScroll:true});
+  if (!visitorMode) byId('key').focus({preventScroll:true});
 }
 byId('lock').onclick = lock;
 window.addEventListener('pagehide', lock);
 byId('unlock').onclick = async () => {
+  if (visitorMode) return;
   const key = byId('key').value, {signal} = session;
   const status = byId('login-status');
   if (!key) {
@@ -2178,6 +2187,49 @@ byId('unlock').onclick = async () => {
   }
 };
 byId('key').onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) byId('unlock').click(); };
+// This edition has no shared guest account. Each browser profile opens its own
+// calendar. Keep the edit key off the URL and out of subscription links.
+async function openVisitorCalendar() {
+  const {signal} = session;
+  const status = byId('visitor-status');
+  byId('visitor-retry').hidden = true;
+  status.textContent = '正在打开日历…';
+  try {
+    const storageName = 'calendar.visitor.v1';
+    let key = localStorage.getItem(storageName);
+    if (!key) {
+      const random = crypto.getRandomValues(new Uint8Array(32));
+      key = Array.from(random, n => n.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(storageName, key);
+    }
+    if (!/^[a-f0-9]{64}$/.test(key) || localStorage.getItem(storageName) !== key) throw new Error('storage');
+    const response = await requestEvents(key);
+    const feed = response.headers.get('X-Calendar-Feed');
+    if (!response.ok || !/^[a-f0-9]{64}$/.test(feed || '')) throw new Error('network');
+    const data = await response.json();
+    if (signal.aborted) return;
+    accessKey = key;
+    visitorFeedId = feed;
+    renderState(data);
+    updateSubscription();
+    byId('visitor-start').hidden = true;
+    byId('protected').hidden = byId('app-nav').hidden = false;
+    showPage('memories');
+  } catch (error) {
+    if (signal.aborted) return;
+    status.textContent = error.name === 'SecurityError' || error.name === 'QuotaExceededError' || error.message === 'storage'
+      ? '请允许浏览器保存网站数据，才能再次打开自己的日历。' : '暂时无法打开日历，请稍后重试。';
+    byId('visitor-retry').hidden = false;
+  }
+}
+if (visitorMode) {
+  byId('visitor-retry').onclick = openVisitorCalendar;
+  window.addEventListener('pageshow', event => { if (event.persisted) openVisitorCalendar(); });
+  window.addEventListener('storage', event => {
+    if (event.key === 'calendar.visitor.v1' || event.key === null) location.reload();
+  });
+  openVisitorCalendar();
+}
 </script>
 </body>
 </html>`;
@@ -2208,6 +2260,38 @@ async function monthMetadata(month) {
   return days;
 }
 
+async function calendarMonthResponse(url, head) {
+  const month = url.searchParams.get('month') || '';
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '1900-01' || month > '2100-12') return privateResponse('Invalid month', 400);
+  return privateResponse(head ? null : JSON.stringify(await monthMetadata(month)), 200, 'application/json; charset=utf-8');
+}
+
+async function subscriptionResponse(request, url, events, generatePublic) {
+  const allowed = ['holidays', 'lunar', 'solar', 'festivals', 'yiji'];
+  const requested = url.searchParams.get('sources') || '';
+  const sources = [...new Set(requested.split(',').filter(Boolean))];
+  if (sources.some(source => !allowed.includes(source))) return privateResponse('Invalid sources', 400);
+  const includeAnniversaries = url.searchParams.get('anniversaries') !== 'false';
+  if (!sources.length && !includeAnniversaries) return privateResponse('Select at least one calendar', 400);
+  const icons = url.searchParams.get('icons') === 'true';
+  const year = url.searchParams.get('year');
+  const currentYear = Number(privateToday().slice(0, 4));
+  const range = year || currentYear + '-' + (currentYear + 2);
+  const match = /^(\d{4})(?:-(\d{4}))?$/.exec(range);
+  const first = match && Number(match[1]), last = match && Number(match[2] || match[1]);
+  if (!match || first < 1900 || last > 2100 || last < first || last - first > 10) return privateResponse('Invalid year range (maximum 11 years)', 400);
+  let ics = privateICS(includeAnniversaries ? events : [], icons);
+  if (sources.length) {
+    if (typeof generatePublic !== 'function') return privateResponse('Calendar generator unavailable', 503);
+    const publicICS = await generatePublic({ sources, holidayApi: null, year: range, icons });
+    if (!publicICS.startsWith('BEGIN:VCALENDAR') || !publicICS.includes('END:VCALENDAR')) throw new Error('Invalid calendar');
+    const personalEvents = ics.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g) || [];
+    ics = publicICS.replace(/X-WR-CALNAME:[^\r\n]*/, 'X-WR-CALNAME:我的定制日历')
+      .replace(/END:VCALENDAR\s*$/, personalEvents.join('') + 'END:VCALENDAR\r\n');
+  }
+  return privateResponse(request.method === 'HEAD' ? null : ics, 200, 'text/calendar; charset=utf-8');
+}
+
 async function handlePrivateCalendar(request, env, generatePublic) {
   const url = new URL(request.url);
   const write = request.method === 'POST' && url.pathname === '/private/events';
@@ -2221,47 +2305,97 @@ async function handlePrivateCalendar(request, env, generatePublic) {
   if (!await privateTokenMatches(supplied, env.CALENDAR_TOKEN)) return privateResponse('Unauthorized', 401);
   if (write && (!bearer?.startsWith('Bearer ') || request.headers.get('Origin') !== url.origin)) return privateResponse('Forbidden', 403);
   try {
-    if (url.pathname === '/private/month') {
-      const month = url.searchParams.get('month') || '';
-      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '1900-01' || month > '2100-12') return privateResponse('Invalid month', 400);
-      return privateResponse(request.method === 'HEAD' ? null : JSON.stringify(await monthMetadata(month)), 200, 'application/json; charset=utf-8');
-    }
+    if (url.pathname === '/private/month') return await calendarMonthResponse(url, request.method === 'HEAD');
     const state = await loadPrivateState(env);
-    if (write) return updatePrivateState(request, env, state);
+    if (write) return updateCalendarState(request, state, async (events, revision) => {
+      const result = await env.CALENDAR_DB.prepare('UPDATE private_calendar SET events = ?, revision = revision + 1 WHERE id = 1 AND revision = ?')
+        .bind(JSON.stringify(events), revision).run();
+      return result.meta.changes === 1;
+    });
     const events = state.events;
-    if (url.pathname === '/private/calendar.ics') {
-      const allowed = ['holidays', 'lunar', 'solar', 'festivals', 'yiji'];
-      const requested = url.searchParams.get('sources') || '';
-      const sources = [...new Set(requested.split(',').filter(Boolean))];
-      if (sources.some(source => !allowed.includes(source))) return privateResponse('Invalid sources', 400);
-      const includeAnniversaries = url.searchParams.get('anniversaries') !== 'false';
-      if (!sources.length && !includeAnniversaries) return privateResponse('Select at least one calendar', 400);
-      const icons = url.searchParams.get('icons') === 'true';
-      const year = url.searchParams.get('year');
-      const currentYear = Number(privateToday().slice(0, 4));
-      const range = year || currentYear + '-' + (currentYear + 2);
-      const match = /^(\d{4})(?:-(\d{4}))?$/.exec(range);
-      const first = match && Number(match[1]), last = match && Number(match[2] || match[1]);
-      if (!match || first < 1900 || last > 2100 || last < first || last - first > 10) return privateResponse('Invalid year range (maximum 11 years)', 400);
-      let ics = privateICS(includeAnniversaries ? events : [], icons);
-      if (sources.length) {
-        if (typeof generatePublic !== 'function') return privateResponse('Calendar generator unavailable', 503);
-        const publicICS = await generatePublic({ sources, holidayApi: null, year: range, icons });
-        if (!publicICS.startsWith('BEGIN:VCALENDAR') || !publicICS.includes('END:VCALENDAR')) throw new Error('Invalid calendar');
-        const personalEvents = ics.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g) || [];
-        ics = publicICS.replace(/X-WR-CALNAME:[^\r\n]*/, 'X-WR-CALNAME:我的定制日历')
-          .replace(/END:VCALENDAR\s*$/, personalEvents.join('') + 'END:VCALENDAR\r\n');
-      }
-      return privateResponse(request.method === 'HEAD' ? null : ics, 200, 'text/calendar; charset=utf-8');
-    }
+    if (url.pathname === '/private/calendar.ics') return await subscriptionResponse(request, url, events, generatePublic);
     return privateStateResponse(state, request.method === 'HEAD');
   } catch {
     return privateResponse('Private calendar configuration error', 503);
   }
 }
 
+// The public deployment has its own SQLite-backed namespace. The browser keeps
+// the edit key, while only a one-way derived identifier goes into the ICS URL.
+async function visitorFeed(key) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('calendar-feed:' + key));
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('');
+}
+
+export class VisitorCalendar {
+  constructor(ctx) { this.storage = ctx.storage; }
+
+  async fetch(request) {
+    const storage = this.storage;
+    const state = await storage.get('calendar') || { events: [], revision: 0 };
+    // Only the Worker can call this object's internal feed route. Public feed
+    // requests receive the rendered ICS, never the editable state or trash JSON.
+    if (new URL(request.url).pathname === '/feed') return Response.json(state.events);
+    const current = { ...state, editable: true };
+    if (request.method === 'GET') return privateStateResponse(current);
+    return updateCalendarState(request, current, async (events, revision) => {
+      // A compare-and-set inside the storage transaction protects concurrent tabs.
+      return storage.transaction(async txn => {
+        const latest = await txn.get('calendar');
+        if ((latest?.revision ?? 0) !== revision) return false;
+        await txn.put('calendar', { events, revision: revision + 1 });
+        return true;
+      });
+    });
+  }
+}
+
+async function handleVisitorCalendar(request, env) {
+  // Fail closed if the two deployments are ever accidentally mixed.
+  if (!env.VISITOR_CALENDARS || env.CALENDAR_DB || env.CALENDAR_TOKEN || env.ANNIVERSARIES_JSON) {
+    return privateResponse('Invalid calendar deployment', 503);
+  }
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const write = request.method === 'POST' && path === '/events';
+  if (!write && !['GET', 'HEAD'].includes(request.method)) return privateResponse('Method not allowed', 405);
+  const head = request.method === 'HEAD';
+  const objects = env.VISITOR_CALENDARS;
+  const calendar = feed => objects.get(objects.idFromName(feed));
+  try {
+    if (path === '/') return privateResponse(head ? null : privateCalendarHTML(true), 200, 'text/html; charset=utf-8');
+    if (path === '/month') return await calendarMonthResponse(url, head);
+    if (path === '/events') {
+      if (write && request.headers.get('Origin') !== url.origin) return privateResponse('Forbidden', 403);
+      const key = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization') || '')?.[1];
+      if (!key) return privateResponse('Missing browser key', 401);
+      if (head) return privateResponse(null, 200, 'application/json; charset=utf-8');
+      if (write && Number(request.headers.get('Content-Length')) > 8192) return privateResponse('Request too large', 413);
+      const feed = await visitorFeed(key);
+      // Never forward the edit key to storage or any public calendar generator.
+      const options = write ? { method:'POST', body:request.body, headers:{'Content-Type':request.headers.get('Content-Type') || ''} } : {};
+      const result = await calendar(feed).fetch('https://calendar.internal/events', options);
+      const response = new Response(result.body, result);
+      if (result.ok) response.headers.set('X-Calendar-Feed', feed);
+      return response;
+    }
+    if (path === '/calendar.ics') {
+      const feed = url.searchParams.get('feed');
+      if (!/^[a-f0-9]{64}$/.test(feed || '')) return privateResponse('Missing feed', 404);
+      const events = url.searchParams.get('anniversaries') === 'false' ? [] :
+        await (await calendar(feed).fetch('https://calendar.internal/feed')).json();
+      return await subscriptionResponse(request, url, events, generateCalendar);
+    }
+    return privateResponse('Not found', 404);
+  } catch {
+    return privateResponse('Calendar unavailable', 503);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
+    if (env.CALENDAR_MODE === 'public') return handleVisitorCalendar(request, env);
+    if (env.VISITOR_CALENDARS) return privateResponse('Invalid calendar deployment', 503);
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/private" || path.startsWith("/private/")) {
