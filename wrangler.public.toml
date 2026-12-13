@@ -1,0 +1,17 @@
+# Independent visitor deployment. Never add the personal D1 or secrets here.
+name = "calendar-public"
+main = "src/worker.js"
+compatibility_date = "2024-05-13"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+CALENDAR_MODE = "public"
+
+[[durable_objects.bindings]]
+name = "VISITOR_CALENDARS"
+class_name = "VisitorCalendar"
+
+[[migrations]]
+tag = "visitor-v1"
+new_sqlite_classes = ["VisitorCalendar"]
